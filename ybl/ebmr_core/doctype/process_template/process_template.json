@@ -19,6 +19,12 @@
   "process_steps",
   "process_parameter_section",
   "process_parameters",
+  "process_material_consumption_section",
+  "material_consumption",
+  "process_equipment_usage_section",
+  "equipment_usage",
+  "process_deviation_section",
+  "deviation",
   "section_break_epoi",
   "amended_from"
  ],
@@ -111,13 +117,46 @@
    "fieldtype": "Table",
    "label": "Process Parameters",
    "options": "Process Template Parameter Table"
+  },
+  {
+   "fieldname": "process_material_consumption_section",
+   "fieldtype": "Section Break",
+   "label": "Process Material Consumption"
+  },
+  {
+   "fieldname": "material_consumption",
+   "fieldtype": "Table",
+   "label": "Material Consumption",
+   "options": "Process Template Material Table"
+  },
+  {
+   "fieldname": "process_equipment_usage_section",
+   "fieldtype": "Section Break",
+   "label": "Process Equipment Usage"
+  },
+  {
+   "fieldname": "equipment_usage",
+   "fieldtype": "Table",
+   "label": "Equipment Usage",
+   "options": "Process Template Equipment Table"
+  },
+  {
+   "fieldname": "process_deviation_section",
+   "fieldtype": "Section Break",
+   "label": "Process Deviation"
+  },
+  {
+   "fieldname": "deviation",
+   "fieldtype": "Table",
+   "label": "Deviation",
+   "options": "Process Template Deviation Table"
   }
  ],
  "grid_page_length": 50,
  "index_web_pages_for_search": 1,
  "is_submittable": 1,
  "links": [],
- "modified": "2026-06-09 18:33:08.537050",
+ "modified": "2026-06-15 14:26:19.384344",
  "modified_by": "Administrator",
  "module": "EBMR Core",
  "name": "Process Template",

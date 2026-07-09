@@ -1,0 +1,133 @@
+{
+ "actions": [],
+ "allow_rename": 1,
+ "creation": "2026-04-07 15:47:46.703984",
+ "doctype": "DocType",
+ "editable_grid": 1,
+ "engine": "InnoDB",
+ "field_order": [
+  "core_step_info_section",
+  "step_no",
+  "step_code",
+  "step_name",
+  "operation_mapping_section",
+  "standard_operation",
+  "workstation",
+  "sequence_number",
+  "control_flags_section",
+  "mandatory_qc",
+  "insert_extra_step",
+  "inserted_step_type",
+  "return_sequence_no",
+  "other_section",
+  "is_active",
+  "notes"
+ ],
+ "fields": [
+  {
+   "fieldname": "core_step_info_section",
+   "fieldtype": "Section Break",
+   "label": "Core Step Info"
+  },
+  {
+   "fieldname": "step_no",
+   "fieldtype": "Int",
+   "in_list_view": 1,
+   "label": "Step No",
+   "reqd": 1
+  },
+  {
+   "fieldname": "step_code",
+   "fieldtype": "Data",
+   "label": "Step Code"
+  },
+  {
+   "fieldname": "step_name",
+   "fieldtype": "Data",
+   "in_list_view": 1,
+   "label": "Step Name",
+   "reqd": 1
+  },
+  {
+   "fieldname": "operation_mapping_section",
+   "fieldtype": "Section Break",
+   "label": "Operation Mapping"
+  },
+  {
+   "fieldname": "standard_operation",
+   "fieldtype": "Link",
+   "label": "Standard Operation",
+   "options": "Operation"
+  },
+  {
+   "fieldname": "workstation",
+   "fieldtype": "Link",
+   "label": "Workstation",
+   "options": "Workstation"
+  },
+  {
+   "fieldname": "sequence_number",
+   "fieldtype": "Int",
+   "label": "Sequence Number"
+  },
+  {
+   "fieldname": "control_flags_section",
+   "fieldtype": "Section Break",
+   "label": "Control Flags"
+  },
+  {
+   "default": "0",
+   "fieldname": "mandatory_qc",
+   "fieldtype": "Check",
+   "label": "Mandatory QC"
+  },
+  {
+   "default": "0",
+   "fieldname": "insert_extra_step",
+   "fieldtype": "Check",
+   "label": "Can Insert Extra Step After This"
+  },
+  {
+   "fieldname": "inserted_step_type",
+   "fieldtype": "Select",
+   "label": "Allowed Inserted Step Type",
+   "options": "Additional Dialysis\nNone"
+  },
+  {
+   "fieldname": "return_sequence_no",
+   "fieldtype": "Int",
+   "label": "Return to Sequence No"
+  },
+  {
+   "fieldname": "other_section",
+   "fieldtype": "Section Break",
+   "label": "Other"
+  },
+  {
+   "default": "Yes",
+   "fieldname": "is_active",
+   "fieldtype": "Check",
+   "label": "Is Active"
+  },
+  {
+   "fieldname": "notes",
+   "fieldtype": "Small Text",
+   "label": "Notes"
+  }
+ ],
+ "grid_page_length": 50,
+ "index_web_pages_for_search": 1,
+ "istable": 1,
+ "links": [],
+ "modified": "2026-04-07 23:13:33.653173",
+ "modified_by": "Administrator",
+ "module": "Ybl",
+ "name": "Advantech Process Template Step",
+ "owner": "Administrator",
+ "permissions": [],
+ "row_format": "Dynamic",
+ "rows_threshold_for_grid_search": 20,
+ "sort_field": "creation",
+ "sort_order": "DESC",
+ "states": []
+}

@@ -1,5 +1,6 @@
 {
  "actions": [],
+ "allow_import": 1,
  "allow_rename": 1,
  "autoname": "field:test_name",
  "creation": "2026-06-09 09:45:23.430255",
@@ -25,7 +26,7 @@
  "grid_page_length": 50,
  "index_web_pages_for_search": 1,
  "links": [],
- "modified": "2026-06-09 09:46:13.479421",
+ "modified": "2026-06-23 11:38:45.755462",
  "modified_by": "Administrator",
  "module": "Ybl",
  "name": "Test Master",

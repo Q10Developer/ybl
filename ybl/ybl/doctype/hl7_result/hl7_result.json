@@ -1,0 +1,128 @@
+{
+ "actions": [],
+ "allow_bulk_edit": 1,
+ "allow_rename": 1,
+ "creation": "2026-06-19 17:12:01.112467",
+ "doctype": "DocType",
+ "engine": "InnoDB",
+ "field_order": [
+  "message_control_id",
+  "message_type",
+  "sample_barcode",
+  "rack_no",
+  "test_code",
+  "test_name",
+  "result_status",
+  "result_value",
+  "column_break_pyjx",
+  "result_flag",
+  "instrument_name",
+  "instrument_serial",
+  "module_no",
+  "observation_datetime",
+  "raw_message"
+ ],
+ "fields": [
+  {
+   "fieldname": "message_control_id",
+   "fieldtype": "Data",
+   "label": "Message Control ID"
+  },
+  {
+   "fieldname": "message_type",
+   "fieldtype": "Data",
+   "label": "Message Type"
+  },
+  {
+   "fieldname": "sample_barcode",
+   "fieldtype": "Data",
+   "label": "Sample Barcode"
+  },
+  {
+   "fieldname": "rack_no",
+   "fieldtype": "Data",
+   "label": "Rack No."
+  },
+  {
+   "fieldname": "test_code",
+   "fieldtype": "Data",
+   "label": "Test Code"
+  },
+  {
+   "fieldname": "test_name",
+   "fieldtype": "Data",
+   "label": "Test Name"
+  },
+  {
+   "fieldname": "result_status",
+   "fieldtype": "Data",
+   "label": "Result Status"
+  },
+  {
+   "fieldname": "result_value",
+   "fieldtype": "Data",
+   "label": "Result Value"
+  },
+  {
+   "fieldname": "column_break_pyjx",
+   "fieldtype": "Column Break"
+  },
+  {
+   "fieldname": "result_flag",
+   "fieldtype": "Data",
+   "label": "Result Flag"
+  },
+  {
+   "fieldname": "instrument_name",
+   "fieldtype": "Data",
+   "label": "Instrument Name"
+  },
+  {
+   "fieldname": "instrument_serial",
+   "fieldtype": "Data",
+   "label": "Instrument Serial"
+  },
+  {
+   "fieldname": "module_no",
+   "fieldtype": "Data",
+   "label": "Module No."
+  },
+  {
+   "fieldname": "observation_datetime",
+   "fieldtype": "Datetime",
+   "label": "Observation Datetime"
+  },
+  {
+   "fieldname": "raw_message",
+   "fieldtype": "Long Text",
+   "label": "Raw Message"
+  }
+ ],
+ "grid_page_length": 50,
+ "index_web_pages_for_search": 1,
+ "links": [],
+ "modified": "2026-06-19 17:16:30.915866",
+ "modified_by": "Administrator",
+ "module": "Ybl",
+ "name": "HL7 Result",
+ "owner": "Administrator",
+ "permissions": [
+  {
+   "create": 1,
+   "delete": 1,
+   "email": 1,
+   "export": 1,
+   "print": 1,
+   "read": 1,
+   "report": 1,
+   "role": "System Manager",
+   "share": 1,
+   "write": 1
+  }
+ ],
+ "row_format": "Dynamic",
+ "rows_threshold_for_grid_search": 20,
+ "sort_field": "creation",
+ "sort_order": "DESC",
+ "states": []
+}

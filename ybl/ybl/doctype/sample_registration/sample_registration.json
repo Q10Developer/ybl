@@ -6,16 +6,28 @@
  "engine": "InnoDB",
  "field_order": [
   "section_break_q2yq",
+  "sample_registration_id",
+  "product_name",
+  "done_by_name",
+  "column_break_qeut",
+  "done_by_department",
+  "registration_for",
+  "date_and_time",
+  "section_break_nnyp",
   "sample_id",
-  "sample_description",
   "volume_given_to_qc",
   "volume_after_qc",
-  "column_break_qeut",
-  "count",
-  "status",
+  "test_name",
   "amended_from",
-  "done_by_department",
-  "done_by_name"
+  "column_break_udjf",
+  "sample_description",
+  "count",
+  "file_attachment",
+  "accession_tab",
+  "status",
+  "waiting_tab",
+  "waiting_status",
+  "result_file"
  ],
  "fields": [
   {
@@ -43,13 +55,13 @@
    "label": "Sample Description"
   },
   {
-   "description": "ml",
+   "description": "ml/Vial",
    "fieldname": "volume_given_to_qc",
    "fieldtype": "Data",
    "label": "Volume Given to QC"
   },
   {
-   "description": "ml",
+   "description": "ml/Vial",
    "fieldname": "volume_after_qc",
    "fieldtype": "Data",
    "label": "Volume After QC"
@@ -60,16 +72,10 @@
    "label": "Count"
   },
   {
-   "fieldname": "status",
-   "fieldtype": "Select",
-   "label": "Status",
-   "options": "\nRegistered\nReceived\nCompleted"
-  },
-  {
    "fieldname": "done_by_department",
    "fieldtype": "Select",
    "label": "Done By Department",
-   "options": "\nQC\nQA\nRaw Material\nProduction"
+   "options": "\nBulk Production\nBiologicals\nDSP\nCMB\nADL\nFermentation\nIDD\nAntibody\nQuality Control\nQuality Assurance"
   },
   {
    "fieldname": "done_by_name",
@@ -80,13 +86,81 @@
   {
    "fieldname": "column_break_qeut",
    "fieldtype": "Column Break"
+  },
+  {
+   "fieldname": "product_name",
+   "fieldtype": "Data",
+   "label": "Product Name"
+  },
+  {
+   "fieldname": "sample_registration_id",
+   "fieldtype": "Data",
+   "label": "Sample Registration ID"
+  },
+  {
+   "fieldname": "registration_for",
+   "fieldtype": "Select",
+   "label": "Registration For",
+   "options": "\nFor COA\nFor Routine"
+  },
+  {
+   "fieldname": "section_break_nnyp",
+   "fieldtype": "Section Break"
+  },
+  {
+   "fieldname": "file_attachment",
+   "fieldtype": "Attach",
+   "label": "File Attachment"
+  },
+  {
+   "fieldname": "column_break_udjf",
+   "fieldtype": "Column Break"
+  },
+  {
+   "fieldname": "date_and_time",
+   "fieldtype": "Datetime",
+   "label": "Date and Time"
+  },
+  {
+   "fieldname": "accession_tab",
+   "fieldtype": "Tab Break",
+   "label": "Accession"
+  },
+  {
+   "default": "Registered",
+   "fieldname": "status",
+   "fieldtype": "Select",
+   "label": "Status",
+   "options": "\nRegistered\nPending Accession\nReceived"
+  },
+  {
+   "fieldname": "test_name",
+   "fieldtype": "Table MultiSelect",
+   "label": "Test Name",
+   "options": "Multi Test"
+  },
+  {
+   "fieldname": "waiting_tab",
+   "fieldtype": "Tab Break",
+   "label": "Waiting"
+  },
+  {
+   "fieldname": "waiting_status",
+   "fieldtype": "Select",
+   "label": "Waiting Status",
+   "options": "\nIncomplete\nCompleted\nPartially Completed\nPartially Signed\nSigned"
+  },
+  {
+   "fieldname": "result_file",
+   "fieldtype": "Attach",
+   "label": "Result File"
   }
  ],
  "grid_page_length": 50,
  "index_web_pages_for_search": 1,
  "is_submittable": 1,
  "links": [],
- "modified": "2026-06-09 10:24:55.043041",
+ "modified": "2026-07-07 12:39:36.150602",
  "modified_by": "Administrator",
  "module": "Ybl",
  "name": "Sample Registration",

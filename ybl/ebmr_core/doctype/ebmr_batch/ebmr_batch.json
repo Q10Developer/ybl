@@ -1,5 +1,6 @@
 {
  "actions": [],
+ "allow_bulk_edit": 1,
  "allow_rename": 1,
  "creation": "2026-04-17 14:52:53.676447",
  "doctype": "DocType",
@@ -16,7 +17,19 @@
   "uom",
   "date_of_commencement",
   "qa_status",
-  "qc_status"
+  "qc_status",
+  "process_template",
+  "steps_section",
+  "ebmr_steps",
+  "parameters_section",
+  "ebmr_parameters",
+  "material_consumption_section",
+  "ebmr_material_consumption",
+  "equipment_usage_section",
+  "ebmr_equipment_usage",
+  "deviation_section",
+  "ebmr_deviation",
+  "amended_from"
  ],
  "fields": [
   {
@@ -90,12 +103,84 @@
    "fieldtype": "Select",
    "label": "QC Status",
    "options": "\nPending\nCompleted"
+  },
+  {
+   "fieldname": "process_template",
+   "fieldtype": "Link",
+   "label": "Process Template",
+   "options": "Process Template"
+  },
+  {
+   "fieldname": "steps_section",
+   "fieldtype": "Section Break",
+   "label": "Steps"
+  },
+  {
+   "fieldname": "ebmr_steps",
+   "fieldtype": "Table",
+   "label": "EBMR Steps",
+   "options": "EBMR Sub Step"
+  },
+  {
+   "fieldname": "parameters_section",
+   "fieldtype": "Section Break",
+   "label": "Parameters"
+  },
+  {
+   "fieldname": "ebmr_parameters",
+   "fieldtype": "Table",
+   "label": "EBMR Parameters",
+   "options": "EBMR Parameter"
+  },
+  {
+   "fieldname": "material_consumption_section",
+   "fieldtype": "Section Break",
+   "label": "Material Consumption"
+  },
+  {
+   "fieldname": "ebmr_material_consumption",
+   "fieldtype": "Table",
+   "label": "EBMR Material Consumption",
+   "options": "EBMR Material Consumption"
+  },
+  {
+   "fieldname": "equipment_usage_section",
+   "fieldtype": "Section Break",
+   "label": "Equipment Usage"
+  },
+  {
+   "fieldname": "ebmr_equipment_usage",
+   "fieldtype": "Table",
+   "label": "EBMR Equipment Usage",
+   "options": "EBMR Equipment Usage"
+  },
+  {
+   "fieldname": "deviation_section",
+   "fieldtype": "Section Break",
+   "label": "Deviation"
+  },
+  {
+   "fieldname": "ebmr_deviation",
+   "fieldtype": "Table",
+   "label": "EBMR Deviation",
+   "options": "EBMR Deviation"
+  },
+  {
+   "fieldname": "amended_from",
+   "fieldtype": "Link",
+   "label": "Amended From",
+   "no_copy": 1,
+   "options": "EBMR Batch",
+   "print_hide": 1,
+   "read_only": 1,
+   "search_index": 1
   }
  ],
  "grid_page_length": 50,
  "index_web_pages_for_search": 1,
+ "is_submittable": 1,
  "links": [],
- "modified": "2026-04-22 08:58:49.283301",
+ "modified": "2026-06-30 09:15:54.819674",
  "modified_by": "Administrator",
  "module": "EBMR Core",
  "name": "EBMR Batch",

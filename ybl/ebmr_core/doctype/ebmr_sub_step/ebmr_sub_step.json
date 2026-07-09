@@ -9,7 +9,9 @@
   "sub_step_name",
   "instruction",
   "sequence",
-  "status"
+  "status",
+  "start_time",
+  "complete_time"
  ],
  "fields": [
   {
@@ -38,13 +40,25 @@
    "in_list_view": 1,
    "label": "Status",
    "options": "\nPending\nReady\nIn Process\nCompleted"
+  },
+  {
+   "fieldname": "start_time",
+   "fieldtype": "Datetime",
+   "in_list_view": 1,
+   "label": "Start Time"
+  },
+  {
+   "fieldname": "complete_time",
+   "fieldtype": "Datetime",
+   "in_list_view": 1,
+   "label": "Complete Time"
   }
  ],
  "grid_page_length": 50,
  "index_web_pages_for_search": 1,
  "istable": 1,
  "links": [],
- "modified": "2026-06-09 18:11:33.330400",
+ "modified": "2026-06-23 10:46:27.569485",
  "modified_by": "Administrator",
  "module": "EBMR Core",
  "name": "EBMR Sub Step",

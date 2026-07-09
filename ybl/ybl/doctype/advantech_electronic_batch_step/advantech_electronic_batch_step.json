@@ -1,0 +1,135 @@
+{
+ "actions": [],
+ "allow_rename": 1,
+ "creation": "2026-04-07 16:51:24.779487",
+ "doctype": "DocType",
+ "editable_grid": 1,
+ "engine": "InnoDB",
+ "field_order": [
+  "core_fields_section",
+  "step_no",
+  "step_name",
+  "standard_operation",
+  "parameters_html",
+  "execution_tracking_section",
+  "status",
+  "is_dynamic_step",
+  "inserted_after_step_no",
+  "return_to_step_no",
+  "time_tracking_section",
+  "started_on",
+  "completed_on",
+  "started_by",
+  "quality_control_section",
+  "mandatory_qc",
+  "step_result"
+ ],
+ "fields": [
+  {
+   "fieldname": "core_fields_section",
+   "fieldtype": "Section Break",
+   "label": "Core Fields"
+  },
+  {
+   "fieldname": "step_no",
+   "fieldtype": "Int",
+   "label": "Step No"
+  },
+  {
+   "fieldname": "step_name",
+   "fieldtype": "Data",
+   "label": "Step Name"
+  },
+  {
+   "fieldname": "standard_operation",
+   "fieldtype": "Link",
+   "label": "Standard Operation",
+   "options": "Operation"
+  },
+  {
+   "fieldname": "execution_tracking_section",
+   "fieldtype": "Section Break",
+   "label": "Execution Tracking"
+  },
+  {
+   "fieldname": "status",
+   "fieldtype": "Select",
+   "label": "Status",
+   "options": "Pending\nReady\nIn Progress\nCompleted\nBlocked\nQuarantined"
+  },
+  {
+   "default": "0",
+   "fieldname": "is_dynamic_step",
+   "fieldtype": "Check",
+   "label": "Is Dynamic Step"
+  },
+  {
+   "fieldname": "inserted_after_step_no",
+   "fieldtype": "Int",
+   "label": "Inserted After Step No"
+  },
+  {
+   "fieldname": "return_to_step_no",
+   "fieldtype": "Int",
+   "label": "Return to Step No"
+  },
+  {
+   "fieldname": "time_tracking_section",
+   "fieldtype": "Section Break",
+   "label": "Time Tracking"
+  },
+  {
+   "fieldname": "started_on",
+   "fieldtype": "Datetime",
+   "label": "Started on"
+  },
+  {
+   "fieldname": "completed_on",
+   "fieldtype": "Datetime",
+   "label": "Completed on"
+  },
+  {
+   "fieldname": "started_by",
+   "fieldtype": "Link",
+   "label": "Started By",
+   "options": "User"
+  },
+  {
+   "fieldname": "quality_control_section",
+   "fieldtype": "Section Break",
+   "label": "Quality Control"
+  },
+  {
+   "default": "0",
+   "fieldname": "mandatory_qc",
+   "fieldtype": "Check",
+   "label": "Mandatory QC"
+  },
+  {
+   "fieldname": "step_result",
+   "fieldtype": "Select",
+   "label": "Step Result",
+   "options": "Pass\nFail\nOn Hold"
+  },
+  {
+   "fieldname": "parameters_html",
+   "fieldtype": "HTML",
+   "label": "Parameters"
+  }
+ ],
+ "grid_page_length": 50,
+ "index_web_pages_for_search": 1,
+ "istable": 1,
+ "links": [],
+ "modified": "2026-04-07 23:15:32.029984",
+ "modified_by": "Administrator",
+ "module": "Ybl",
+ "name": "Advantech Electronic Batch Step",
+ "owner": "Administrator",
+ "permissions": [],
+ "row_format": "Dynamic",
+ "rows_threshold_for_grid_search": 20,
+ "sort_field": "creation",
+ "sort_order": "DESC",
+ "states": []
+}

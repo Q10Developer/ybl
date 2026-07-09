@@ -1,26 +1,27 @@
 import frappe
 import json
 from datetime import datetime
-# import os
-# import socketserver
-# import requests
-# from dotenv import load_dotenv
+
+import os
+import socketserver
+import requests
+from dotenv import load_dotenv
 
 
-# load_dotenv()
+load_dotenv()
 
-# QBS_URL = os.getenv("QBS_URL")
-# QBS_API_KEY = os.getenv("QBS_API_KEY")
-# QBS_API_SECRET = os.getenv("QBS_API_SECRET")
+QBS_URL = os.getenv("QBS_URL")
+QBS_API_KEY = os.getenv("QBS_API_KEY")
+QBS_API_SECRET = os.getenv("QBS_API_SECRET")
 
-# LISTENER_HOST = os.getenv("LISTENER_HOST", "0.0.0.0")
-# LISTENER_PORT = int(os.getenv("LISTENER_PORT", "5001"))
+LISTENER_HOST = os.getenv("LISTENER_HOST", "0.0.0.0")
+LISTENER_PORT = int(os.getenv("LISTENER_PORT", "5001"))
 
 
-# HEADERS = {
-#    "Authorization": f"token {QBS_API_KEY}:{QBS_API_SECRET}",
-#    "Content-Type": "application/json"
-# }
+HEADERS = {
+   "Authorization": f"token {QBS_API_KEY}:{QBS_API_SECRET}",
+   "Content-Type": "application/json"
+}
 
 
 def clean_hl7_message(raw_message):
@@ -52,6 +53,46 @@ def parse_hl7_message(message):
     }
 
     segments = message.replace("\n", "\r").split("\r")
+
+    msh = next((s for s in segments if s.startswith("MSH|")), None)
+
+    if msh:
+        fields = msh.split("|")
+
+        msg_type = fields[8] if len(fields) > 8 else ""
+        control_id = fields[9] if len(fields) > 9 else ""
+
+        print("\n==============================")
+        print(f"Message Type : {msg_type}")
+        print(f"Control ID   : {control_id}")
+        print("==============================")
+
+
+        if msg_type.startswith("ESU^U01"):
+            print("Equipment Status Update")
+        
+        elif msg_type.startswith("OUL^R22"):
+            print("\n*** ROCHE RESULT MESSAGE ***")
+
+            print("\n--- SEGMENTS RECEIVED ---")
+            for seg in segments:
+
+                print(seg)
+
+                if seg.startswith("PID|"):
+                    print(seg)
+
+                elif seg.startswith("SPM|"):
+                    print(seg)
+
+                elif seg.startswith("SAC|"):
+                    print(seg)
+
+                elif seg.startswith("OBR|"):
+                    print(seg)
+
+                elif seg.startswith("OBX|"):
+                    print(seg)
 
     for segment in segments:
 
@@ -134,126 +175,136 @@ def parse_hl7_message(message):
 
     return parsed
 
-# def post_to_qbs(parsed_data, raw_message):
-#    """
-#    Posts received message into QBS.
-#    Recommended custom DocType:
-#    Instrument Message Log
-#    """
+def post_to_qbs(parsed_data, raw_message):
+   """
+   Posts received message into QBS.
+   Recommended custom DocType:
+   Instrument Message Log
+   """
 
-#    payload = {
-#        "doctype": "Instrument Message Log",
-#        "instrument_protocol": "HL7",
-#        "received_at": parsed_data.get("received_at"),
-#        "message_type": parsed_data.get("message_type"),
-#        "patient_id": parsed_data.get("patient_id"),
-#        "patient_name": parsed_data.get("patient_name"),
-#        "sample_id": parsed_data.get("sample_id"),
-#        "order_id": parsed_data.get("order_id"),
-#        "raw_message": raw_message,
-#        "parsed_json": str(parsed_data),
-#        "status": "Received"
-#    }
+   payload = {
+       "doctype": "Instrument Message Log",
+       "instrument_protocol": "HL7",
+       "received_at": parsed_data.get("received_at"),
+       "message_type": parsed_data.get("message_type"),
+       "patient_id": parsed_data.get("patient_id"),
+       "patient_name": parsed_data.get("patient_name"),
+       "sample_id": parsed_data.get("sample_id"),
+       "order_id": parsed_data.get("order_id"),
+       "raw_message": raw_message,
+       "parsed_json": str(parsed_data),
+       "status": "Received"
+   }
 
-#    response = requests.post(
-#        f"{QBS_URL}/api/resource/Instrument Message Log",
-#        headers=HEADERS,
-#        json=payload,
-#        timeout=20
-#    )
+   response = requests.post(
+       f"{QBS_URL}/api/resource/Instrument Message Log",
+       headers=HEADERS,
+       json=payload,
+       timeout=20
+   )
 
-#    response.raise_for_status()
-#    return response.json()
-
-
-# def post_results_to_qbs(parsed_data):
-#    """
-#    Optional: Creates one Instrument Result Queue entry per OBX.
-#    Recommended custom DocType:
-#    Instrument Result Queue
-#    """
-
-#    for result in parsed_data.get("results", []):
-#        payload = {
-#            "doctype": "Instrument Result Queue",
-#            "sample_id": parsed_data.get("sample_id"),
-#            "order_id": parsed_data.get("order_id"),
-#            "patient_id": parsed_data.get("patient_id"),
-#            "patient_name": parsed_data.get("patient_name"),
-#            "analyzer_test_code": result.get("analyzer_test_code"),
-#            "test_name": result.get("test_name"),
-#            "result_value": result.get("result_value"),
-#            "uom": result.get("uom"),
-#            "reference_range": result.get("reference_range"),
-#            "abnormal_flag": result.get("abnormal_flag"),
-#            "status": "Pending Validation"
-#        }
-
-#        response = requests.post(
-#            f"{QBS_URL}/api/resource/Instrument Result Queue",
-#            headers=HEADERS,
-#            json=payload,
-#            timeout=20
-#        )
-
-#        response.raise_for_status()
+   response.raise_for_status()
+   return response.json()
 
 
-def save_message_log(parsed_data, raw_message):
-    """
-    Save complete message to Instrument Message Log
-    """
+def post_results_to_qbs(parsed_data):
+   """
+   Optional: Creates one Instrument Result Queue entry per OBX.
+   Recommended custom DocType:
+   Instrument Result Queue
+   """
 
-    doc = frappe.get_doc({
-        "doctype": "Instrument Message Log",
-        "received_at": parsed_data.get("received_at"),
-        "message_type": parsed_data.get("message_type"),
-        "patient_id": parsed_data.get("patient_id"),
-        "patient_name": parsed_data.get("patient_name"),
-        "sample_id": parsed_data.get("sample_id"),
-        "order_id": parsed_data.get("order_id"),
-        "raw_message": raw_message,
-        "parsed_json": json.dumps(parsed_data, indent=4),
-        "status": "Received"
-    })
+   for result in parsed_data.get("results", []):
+       payload = {
+           "doctype": "Instrument Result Queue",
+           "sample_id": parsed_data.get("sample_id"),
+           "order_id": parsed_data.get("order_id"),
+           "patient_id": parsed_data.get("patient_id"),
+           "patient_name": parsed_data.get("patient_name"),
+           "analyzer_test_code": result.get("analyzer_test_code"),
+           "test_name": result.get("test_name"),
+           "result_value": result.get("result_value"),
+           "uom": result.get("uom"),
+           "reference_range": result.get("reference_range"),
+           "abnormal_flag": result.get("abnormal_flag"),
+           "status": "Pending Validation"
+       }
 
-    doc.insert(ignore_permissions=True)
+       response = requests.post(
+           f"{QBS_URL}/api/resource/Instrument Result Queue",
+           headers=HEADERS,
+           json=payload,
+           timeout=20
+       )
 
-    return doc.name
-
-
-def save_result_queue(parsed_data):
-    """
-    Save each OBX result as separate record
-    """
-
-    created_records = []
-
-    for result in parsed_data.get("results", []):
-
-        doc = frappe.get_doc({
-            "doctype": "Instrument Result Queue",
-            "sample_id": parsed_data.get("sample_id"),
-            "order_id": parsed_data.get("order_id"),
-            "patient_id": parsed_data.get("patient_id"),
-            "patient_name": parsed_data.get("patient_name"),
-            "analyzer_test_code": result.get("analyzer_test_code"),
-            "test_name": result.get("test_name"),
-            "result_value": result.get("result_value"),
-            "uom": result.get("uom"),
-            "reference_range": result.get("reference_range"),
-            "abnormal_flag": result.get("abnormal_flag"),
-            "status": "Pending Validation"
-        })
-
-        doc.insert(ignore_permissions=True)
-
-        created_records.append(doc.name)
-
-    return created_records
+       response.raise_for_status()
 
 
-def create_hl7_ack():
+# def save_message_log(parsed_data, raw_message):
+#     """
+#     Save complete message to Instrument Message Log
+#     """
+
+#     doc = frappe.get_doc({
+#         "doctype": "Instrument Message Log",
+#         "received_at": parsed_data.get("received_at"),
+#         "message_type": parsed_data.get("message_type"),
+#         "patient_id": parsed_data.get("patient_id"),
+#         "patient_name": parsed_data.get("patient_name"),
+#         "sample_id": parsed_data.get("sample_id"),
+#         "order_id": parsed_data.get("order_id"),
+#         "raw_message": raw_message,
+#         "parsed_json": json.dumps(parsed_data, indent=4),
+#         "status": "Received"
+#     })
+
+#     doc.insert(ignore_permissions=True)
+
+#     return doc.name
+
+
+# def save_result_queue(parsed_data):
+#     """
+#     Save each OBX result as separate record
+#     """
+
+#     created_records = []
+
+#     for result in parsed_data.get("results", []):
+
+#         doc = frappe.get_doc({
+#             "doctype": "Instrument Result Queue",
+#             "sample_id": parsed_data.get("sample_id"),
+#             "order_id": parsed_data.get("order_id"),
+#             "patient_id": parsed_data.get("patient_id"),
+#             "patient_name": parsed_data.get("patient_name"),
+#             "analyzer_test_code": result.get("analyzer_test_code"),
+#             "test_name": result.get("test_name"),
+#             "result_value": result.get("result_value"),
+#             "uom": result.get("uom"),
+#             "reference_range": result.get("reference_range"),
+#             "abnormal_flag": result.get("abnormal_flag"),
+#             "status": "Pending Validation"
+#         })
+
+#         doc.insert(ignore_permissions=True)
+
+#         created_records.append(doc.name)
+
+    # return created_records
+
+def get_msh_field(message, field_number):
+    for segment in message.split("\r"):
+        if segment.startswith("MSH|"):
+            fields = segment.split("|")
+
+            if len(fields) > field_number:
+                return fields[field_number]
+
+    return None
+
+
+def create_hl7_ack(message_control_id):
     """
     Generate HL7 ACK
     """
@@ -261,88 +312,160 @@ def create_hl7_ack():
     timestamp = datetime.now().strftime("%Y%m%d%H%M%S")
 
     ack = (
-        f"MSH|^~\\&|QBS|Q10|ANALYZER|LAB|{timestamp}||ACK|1|P|2.3\r"
-        f"MSA|AA|1\r"
+        f"MSH|^~\\&|QBS|Q10|ROCHE|LAB|{timestamp}||ACK|{message_control_id}|P|2.5.1\r"
+        f"MSA|AA|{message_control_id}\r"
     )
 
-    return ack
-    # return f"\x0b{ack}\x1c\x0d"
+    # return ack
+    return f"\x0b{ack}\x1c\x0d"
+
+class HL7TCPHandler(socketserver.BaseRequestHandler):
+
+   def handle(self):
+       raw_bytes = self.request.recv(65535)
+       raw_message = raw_bytes.decode("utf-8", errors="ignore")
+
+       cleaned_message = clean_hl7_message(raw_message)
+
+       print("Incoming Message Control ID =", get_msh_field(cleaned_message, 9))
+
+       print("\n--- HL7 MESSAGE RECEIVED ---")
+       print(cleaned_message)
+
+       try:
+           parsed_data = parse_hl7_message(cleaned_message)
+
+           message_control_id = get_msh_field(cleaned_message, 9)
+           hl7_version = get_msh_field(cleaned_message, 11)
+
+           print("\n--- INCOMING MESSAGE DETAILS ---")
+           print("Incoming Message Control ID =", message_control_id)
+           print("Incoming HL7 Version =", hl7_version) 
+
+           print("RAW MESSAGE RECEIVED:")
+           print(repr(raw_message))
+
+           print("\n----- RAW HL7 START -----")
+           print(repr(cleaned_message))
+           print("----- RAW HL7 END -----\n")
+
+           ack = create_hl7_ack(message_control_id)
+
+           print("\n--- ACK SENT ---")
+           print(
+              ack.replace("\x0b", "")
+              .replace("\x1c", "")
+              .replace("\x0d", "\n")
+            )
+           self.request.sendall(ack.encode("utf-8"))
+
+           print("--- MESSAGE POSTED TO QBS SUCCESSFULLY ---")
+
+       except Exception as e:
+           print(f"ERROR: {e}")
+
 
 # class HL7TCPHandler(socketserver.BaseRequestHandler):
 
-#    def handle(self):
-#        raw_bytes = self.request.recv(65535)
-#        raw_message = raw_bytes.decode("utf-8", errors="ignore")
+#     def handle(self):
 
-#        cleaned_message = clean_hl7_message(raw_message)
+#         while True:
+#             raw_bytes = self.request.recv(65535)
 
-#        print("\n--- HL7 MESSAGE RECEIVED ---")
-#        print(cleaned_message)
+#             if not raw_bytes:
+#                 print("Client closed connection")
+#                 break
 
-#        try:
-#            parsed_data = parse_hl7_message(cleaned_message)
+#             raw_message = raw_bytes.decode(
+#                 "utf-8",
+#                 errors="ignore"
+#             )
 
-#            post_to_qbs(parsed_data, cleaned_message)
-#            post_results_to_qbs(parsed_data)
+#             cleaned_message = clean_hl7_message(raw_message)
 
-#            ack = create_hl7_ack()
-#            self.request.sendall(ack.encode("utf-8"))
+#             print("\n--- HL7 MESSAGE RECEIVED ---")
+#             print(cleaned_message)
 
-#            print("--- MESSAGE POSTED TO QBS SUCCESSFULLY ---")
+#             try:
 
-#        except Exception as e:
-#            print(f"ERROR: {e}")
+#                 parsed_data = parse_hl7_message(
+#                     cleaned_message
+#                 )
+
+#                 post_to_qbs(
+#                     parsed_data,
+#                     cleaned_message
+#                 )
+
+#                 post_results_to_qbs(
+#                     parsed_data
+#                 )
+
+#                 message_control_id = get_msh_field(cleaned_message, 9)
+
+#                 ack = create_hl7_ack(message_control_id)
+
+#                 self.request.sendall(
+#                     ack.encode("utf-8")
+#                 )
+
+#                 print(
+#                     "--- ACK SENT ---"
+#                 )
+
+#             except Exception as e:
+#                 print(f"ERROR: {e}")
 
 
-# def start_listener():
-#    server = socketserver.ThreadingTCPServer(
-#        (LISTENER_HOST, LISTENER_PORT),
-#        HL7TCPHandler
-#    )
+def start_listener():
+   server = socketserver.ThreadingTCPServer(
+       (LISTENER_HOST, LISTENER_PORT),
+       HL7TCPHandler
+   )
 
-#    print(f"HL7 Listener started on {LISTENER_HOST}:{LISTENER_PORT}")
-#    server.serve_forever()
-
-
-# if __name__ == "__main__":
-#    start_listener()
+   print(f"HL7 Listener started on {LISTENER_HOST}:{LISTENER_PORT}")
+   server.serve_forever()
 
 
-@frappe.whitelist()
-def test_hl7():
-    """
-    POC Function
-    Uses hardcoded HL7 message
-    """
+if __name__ == "__main__":
+   start_listener()
 
-    sample_message = """
-MSH|^~\\&|ROCHE|LAB|QBS|HOSPITAL|20260605100000||OUL^R22|12345|P|2.5
-PID|1||P001||John^Doe
-OBR|1|ORD001|S123
-OBX|1|NM|HB^Hemoglobin||13.5|g/dL|12-16|N
-OBX|2|NM|WBC^White Blood Cells||7000|cells/uL|4000-11000|N
-"""
 
-    cleaned_message = clean_hl7_message(sample_message)
+# @frappe.whitelist()
+# def test_hl7():
+#     """
+#     POC Function
+#     Uses hardcoded HL7 message
+#     """
 
-    parsed_data = parse_hl7_message(cleaned_message)
+#     sample_message = """
+# MSH|^~\\&|ROCHE|LAB|QBS|HOSPITAL|20260605100000||OUL^R22|12345|P|2.5
+# PID|1||P001||John^Doe
+# OBR|1|ORD001|S123
+# OBX|1|NM|HB^Hemoglobin||13.5|g/dL|12-16|N
+# OBX|2|NM|WBC^White Blood Cells||7000|cells/uL|4000-11000|N
+# """
 
-    message_log = save_message_log(
-        parsed_data,
-        cleaned_message
-    )
+#     cleaned_message = clean_hl7_message(sample_message)
 
-    result_records = save_result_queue(
-        parsed_data
-    )
+#     parsed_data = parse_hl7_message(cleaned_message)
 
-    ack = create_hl7_ack()
+#     message_log = save_message_log(
+#         parsed_data,
+#         cleaned_message
+#     )
 
-    frappe.db.commit()
+#     result_records = save_result_queue(
+#         parsed_data
+#     )
 
-    return {
-        "message_log": message_log,
-        "result_records": result_records,
-        "ack": ack,
-        "parsed_data": parsed_data
-    }
+#     ack = create_hl7_ack()
+
+#     frappe.db.commit()
+
+#     return {
+#         "message_log": message_log,
+#         "result_records": result_records,
+#         "ack": ack,
+#         "parsed_data": parsed_data
+#     }

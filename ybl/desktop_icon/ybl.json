@@ -1,0 +1,26 @@
+{
+ "app": "ybl",
+ "bg_color": "gray",
+ "creation": "2026-06-24 20:20:17.674299",
+ "docstatus": 0,
+ "doctype": "Desktop Icon",
+ "hidden": 0,
+ "icon_type": "App",
+ "idx": 0,
+ "label": "YBL",
+ "link_type": "External",
+ "modified": "2026-06-25 08:33:15.888566",
+ "modified_by": "Administrator",
+ "name": "YBL",
+ "owner": "Administrator",
+ "restrict_removal": 0,
+ "roles": [
+  {
+   "role": "Test User"
+  },
+  {
+   "role": "Administrator"
+  }
+ ],
+ "standard": 1
+}
