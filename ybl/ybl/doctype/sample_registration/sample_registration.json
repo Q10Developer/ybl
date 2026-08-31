@@ -1,33 +1,86 @@
 {
  "actions": [],
  "allow_rename": 1,
+ "autoname": "field:sample_registration_id",
  "creation": "2026-06-09 09:39:48.967482",
  "doctype": "DocType",
  "engine": "InnoDB",
  "field_order": [
   "section_break_q2yq",
   "sample_registration_id",
-  "product_name",
   "done_by_name",
+  "product_name",
+  "registration_type",
   "column_break_qeut",
-  "done_by_department",
-  "registration_for",
   "date_and_time",
+  "done_by_department",
+  "sample_type",
+  "sample_description",
   "section_break_nnyp",
+  "start_sample_id",
   "sample_id",
   "volume_given_to_qc",
   "volume_after_qc",
-  "test_name",
   "amended_from",
   "column_break_udjf",
-  "sample_description",
+  "end_sample_id",
   "count",
+  "sample_details",
   "file_attachment",
+  "test_selection_section",
+  "test_name",
+  "test_profile",
+  "pool_registration_section",
+  "pool_details",
   "accession_tab",
   "status",
+  "ca_15_3_and_pool_tests_tab",
+  "ca_15_3_and_pool_result_section",
+  "ca_15_3_test_status",
+  "ca_15_3_completed",
+  "ca_15_3_result",
+  "pool_status",
+  "pool_entry_count",
+  "pool_result",
+  "pool_completed",
+  "individual_pool_sample_result_section",
+  "pool_sample_status",
+  "pool_sample_count",
+  "pool_sample_result",
+  "pool_sample_completed",
+  "ca_19_9_test_tab",
+  "ca_19_9_result_section",
+  "ca_19_9_test_status",
+  "sample_id_list",
+  "ca_19_9_count",
+  "ca_19_9_test_result",
+  "ca_19_9_completed",
+  "ca_72_4_and_id_tests_tab",
+  "ca_72_4_and_id_section",
+  "ca_72_4_and_id_status",
+  "ca_72_4_and_id_count",
+  "hbsag_count",
+  "ca_72_4_and_id_result",
+  "ca_72_4_and_id_completed",
+  "hbsag_completed",
+  "hiv_hcv_section",
+  "hiv_ststus",
+  "hiv_count",
+  "hiv_result",
+  "hiv_completed",
+  "hcv_status",
+  "hcv_count",
+  "hcv_result",
+  "hcv_complted",
   "waiting_tab",
   "waiting_status",
-  "result_file"
+  "registration_for",
+  "result_file",
+  "individual_test_results",
+  "remark",
+  "final_result_section",
+  "cancer_fluid_result",
+  "cf_pool_result"
  ],
  "fields": [
   {
@@ -45,14 +98,16 @@
    "search_index": 1
   },
   {
+   "depends_on": "eval:doc.registration_type==\"Single Entry\"",
    "fieldname": "sample_id",
    "fieldtype": "Data",
    "label": "Sample ID"
   },
   {
    "fieldname": "sample_description",
-   "fieldtype": "Small Text",
-   "label": "Sample Description"
+   "fieldtype": "Select",
+   "label": "Sample Description",
+   "options": "\nCancer Fluid\nOther"
   },
   {
    "description": "ml/Vial",
@@ -81,7 +136,8 @@
    "fieldname": "done_by_name",
    "fieldtype": "Data",
    "label": "Done By Name",
-   "options": "Name"
+   "options": "Name",
+   "read_only": 1
   },
   {
    "fieldname": "column_break_qeut",
@@ -95,7 +151,9 @@
   {
    "fieldname": "sample_registration_id",
    "fieldtype": "Data",
-   "label": "Sample Registration ID"
+   "label": "Sample Registration ID",
+   "read_only": 1,
+   "unique": 1
   },
   {
    "fieldname": "registration_for",
@@ -119,7 +177,8 @@
   {
    "fieldname": "date_and_time",
    "fieldtype": "Datetime",
-   "label": "Date and Time"
+   "label": "Date and Time",
+   "read_only": 1
   },
   {
    "fieldname": "accession_tab",
@@ -131,7 +190,7 @@
    "fieldname": "status",
    "fieldtype": "Select",
    "label": "Status",
-   "options": "\nRegistered\nPending Accession\nReceived"
+   "options": "\nRegistered\nPending Accession\nReceived\nEmpty Sample\nBarcode Not Found\nHemolyzed Sample"
   },
   {
    "fieldname": "test_name",
@@ -145,25 +204,327 @@
    "label": "Waiting"
   },
   {
+   "default": "Incomplete",
    "fieldname": "waiting_status",
    "fieldtype": "Select",
    "label": "Waiting Status",
    "options": "\nIncomplete\nCompleted\nPartially Completed\nPartially Signed\nSigned"
   },
   {
+   "depends_on": "eval:doc.registration_type==\"Multiple Entry\"",
    "fieldname": "result_file",
    "fieldtype": "Attach",
    "label": "Result File"
+  },
+  {
+   "depends_on": "eval:doc.registration_type==\"Single Entry\"",
+   "fieldname": "individual_test_results",
+   "fieldtype": "Table",
+   "label": "Individual Test Results",
+   "options": "Sample Test Result Table"
+  },
+  {
+   "fieldname": "registration_type",
+   "fieldtype": "Select",
+   "label": "Registration Type",
+   "options": "\nMultiple Entry\nSingle Entry"
+  },
+  {
+   "depends_on": "eval:doc.registration_type==\"Multiple Entry\"",
+   "fieldname": "start_sample_id",
+   "fieldtype": "Data",
+   "label": "Start Sample ID"
+  },
+  {
+   "depends_on": "eval:doc.registration_type==\"Multiple Entry\"",
+   "fieldname": "end_sample_id",
+   "fieldtype": "Data",
+   "label": "End Sample ID"
+  },
+  {
+   "fieldname": "pool_registration_section",
+   "fieldtype": "Section Break",
+   "label": "Pool Registration"
+  },
+  {
+   "depends_on": "eval:doc.registration_type==\"Multiple Entry\"",
+   "fieldname": "pool_details",
+   "fieldtype": "Table",
+   "label": "Pool Details",
+   "options": "Pool Registration"
+  },
+  {
+   "fieldname": "ca_15_3_and_pool_tests_tab",
+   "fieldtype": "Tab Break",
+   "label": "CA 15 - 3 and Pool Tests"
+  },
+  {
+   "depends_on": "eval:doc.registration_type==\"Multiple Entry\" && doc.sample_description == \"Cancer Fluid\"",
+   "fieldname": "ca_15_3_and_pool_result_section",
+   "fieldtype": "Section Break",
+   "label": "CA 15 - 3 and Pool Result"
+  },
+  {
+   "fieldname": "ca_15_3_result",
+   "fieldtype": "Table",
+   "label": "CA 15 - 3  Result",
+   "options": "Sample Result Table"
+  },
+  {
+   "fieldname": "pool_result",
+   "fieldtype": "Table",
+   "label": "Pool Result",
+   "options": "Pool Test Table"
+  },
+  {
+   "depends_on": "eval:doc.registration_type==\"Multiple Entry\" && doc.sample_description == \"Cancer Fluid\"",
+   "fieldname": "individual_pool_sample_result_section",
+   "fieldtype": "Section Break",
+   "label": "Individual Pool Sample Result"
+  },
+  {
+   "fieldname": "pool_sample_result",
+   "fieldtype": "Table",
+   "label": "Individual Sample Result",
+   "options": "Individual Pool Test Table"
+  },
+  {
+   "fieldname": "ca_19_9_test_tab",
+   "fieldtype": "Tab Break",
+   "label": "CA 19 - 9  Test"
+  },
+  {
+   "depends_on": "eval:doc.registration_type==\"Multiple Entry\" && doc.sample_description == \"Cancer Fluid\"",
+   "fieldname": "ca_19_9_result_section",
+   "fieldtype": "Section Break",
+   "label": "CA 19 - 9 Result"
+  },
+  {
+   "fieldname": "ca_19_9_test_result",
+   "fieldtype": "Table",
+   "label": "CA 19 - 9 Test Result",
+   "options": "Sample Result Table"
+  },
+  {
+   "fieldname": "ca_72_4_and_id_tests_tab",
+   "fieldtype": "Tab Break",
+   "label": "CA 72 - 4 and ID Tests"
+  },
+  {
+   "depends_on": "eval:doc.registration_type==\"Multiple Entry\" && doc.sample_description == \"Cancer Fluid\"",
+   "fieldname": "ca_72_4_and_id_section",
+   "fieldtype": "Section Break",
+   "label": "CA 72 - 4 and ID"
+  },
+  {
+   "fieldname": "ca_72_4_and_id_result",
+   "fieldtype": "Table",
+   "label": "CA 72 - 4 and ID Result",
+   "options": "Sample Result Table"
+  },
+  {
+   "fieldname": "ca_15_3_test_status",
+   "fieldtype": "HTML",
+   "label": "CA 15-3 Test Status"
+  },
+  {
+   "fieldname": "ca_15_3_completed",
+   "fieldtype": "Int",
+   "label": "CA 15 - 3 Completed",
+   "read_only": 1
+  },
+  {
+   "fieldname": "test_profile",
+   "fieldtype": "Table",
+   "label": "Test Profile",
+   "options": "Profile Child Table"
+  },
+  {
+   "fieldname": "sample_type",
+   "fieldtype": "Select",
+   "label": "Sample Type",
+   "options": "\nRaw Material"
+  },
+  {
+   "fieldname": "test_selection_section",
+   "fieldtype": "Section Break",
+   "label": "Test Selection"
+  },
+  {
+   "fieldname": "pool_status",
+   "fieldtype": "HTML",
+   "label": "Pool Status"
+  },
+  {
+   "fieldname": "pool_entry_count",
+   "fieldtype": "Int",
+   "label": "Pool Entry Count",
+   "read_only": 1
+  },
+  {
+   "fieldname": "pool_completed",
+   "fieldtype": "Int",
+   "label": "Pool Completed",
+   "read_only": 1
+  },
+  {
+   "fieldname": "pool_sample_count",
+   "fieldtype": "Int",
+   "label": "Pool Sample Count",
+   "read_only": 1
+  },
+  {
+   "fieldname": "pool_sample_completed",
+   "fieldtype": "Int",
+   "label": "Pool Sample Completed",
+   "read_only": 1
+  },
+  {
+   "fieldname": "ca_19_9_test_status",
+   "fieldtype": "HTML",
+   "label": "CA 19 - 8 Test Status"
+  },
+  {
+   "fieldname": "ca_19_9_count",
+   "fieldtype": "Int",
+   "label": "CA 19 - 9 Count",
+   "read_only": 1
+  },
+  {
+   "fieldname": "ca_19_9_completed",
+   "fieldtype": "Int",
+   "label": "CA 19 - 9 Completed",
+   "read_only": 1
+  },
+  {
+   "fieldname": "ca_72_4_and_id_status",
+   "fieldtype": "HTML",
+   "label": "CA 72-4 and ID Status"
+  },
+  {
+   "fieldname": "ca_72_4_and_id_count",
+   "fieldtype": "Int",
+   "label": "CA 72-4 and ID Count",
+   "read_only": 1
+  },
+  {
+   "fieldname": "ca_72_4_and_id_completed",
+   "fieldtype": "Int",
+   "label": "CA 72-4 and ID Completed",
+   "read_only": 1
+  },
+  {
+   "fieldname": "pool_sample_status",
+   "fieldtype": "HTML",
+   "label": "Pool Sample Status"
+  },
+  {
+   "depends_on": "eval:doc.registration_type==\"Multiple Entry\" && doc.sample_description == \"Cancer Fluid\"",
+   "fieldname": "hiv_hcv_section",
+   "fieldtype": "Section Break",
+   "label": "HIV HCV"
+  },
+  {
+   "fieldname": "hiv_ststus",
+   "fieldtype": "HTML",
+   "label": "HIV Status"
+  },
+  {
+   "fieldname": "hiv_count",
+   "fieldtype": "Int",
+   "label": "HIV Count",
+   "read_only": 1
+  },
+  {
+   "fieldname": "hiv_result",
+   "fieldtype": "Table",
+   "label": "HIV Result",
+   "options": "Sample Result Table"
+  },
+  {
+   "fieldname": "hiv_completed",
+   "fieldtype": "Int",
+   "label": "HIV Completed",
+   "read_only": 1
+  },
+  {
+   "fieldname": "hcv_status",
+   "fieldtype": "HTML",
+   "label": "HCV Status"
+  },
+  {
+   "fieldname": "hcv_count",
+   "fieldtype": "Int",
+   "label": "HCV Count",
+   "read_only": 1
+  },
+  {
+   "fieldname": "hcv_result",
+   "fieldtype": "Table",
+   "label": "HCV Result",
+   "options": "Sample Result Table"
+  },
+  {
+   "fieldname": "hcv_complted",
+   "fieldtype": "Int",
+   "label": "HCV Completed",
+   "read_only": 1
+  },
+  {
+   "fieldname": "hbsag_count",
+   "fieldtype": "Int",
+   "label": "HBsAG Count",
+   "read_only": 1
+  },
+  {
+   "fieldname": "hbsag_completed",
+   "fieldtype": "Int",
+   "label": "HBsAG Completed",
+   "read_only": 1
+  },
+  {
+   "fieldname": "sample_details",
+   "fieldtype": "Small Text",
+   "label": "Sample Details"
+  },
+  {
+   "fieldname": "sample_id_list",
+   "fieldtype": "Table",
+   "label": "Sample ID List",
+   "options": "Unique Sample IDs Table"
+  },
+  {
+   "fieldname": "remark",
+   "fieldtype": "Small Text",
+   "label": "Remark"
+  },
+  {
+   "fieldname": "final_result_section",
+   "fieldtype": "Section Break",
+   "label": "Final Result"
+  },
+  {
+   "fieldname": "cancer_fluid_result",
+   "fieldtype": "Table",
+   "label": "Cancer Fluid Result",
+   "options": "Result Table"
+  },
+  {
+   "fieldname": "cf_pool_result",
+   "fieldtype": "Table",
+   "label": "CF Pool Result",
+   "options": "CF Pool Result Table"
   }
  ],
  "grid_page_length": 50,
  "index_web_pages_for_search": 1,
  "is_submittable": 1,
  "links": [],
- "modified": "2026-07-07 12:39:36.150602",
+ "modified": "2026-08-25 11:36:23.763794",
  "modified_by": "Administrator",
  "module": "Ybl",
  "name": "Sample Registration",
+ "naming_rule": "By fieldname",
  "owner": "Administrator",
  "permissions": [
   {
@@ -184,5 +545,6 @@
  "rows_threshold_for_grid_search": 20,
  "sort_field": "creation",
  "sort_order": "DESC",
- "states": []
+ "states": [],
+ "title_field": "sample_registration_id"
 }

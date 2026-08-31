@@ -1,0 +1,49 @@
+{
+ "actions": [],
+ "allow_bulk_edit": 1,
+ "allow_rename": 1,
+ "creation": "2026-07-15 10:58:11.610876",
+ "doctype": "DocType",
+ "editable_grid": 1,
+ "engine": "InnoDB",
+ "field_order": [
+  "pool_no",
+  "start_sample_id",
+  "end_sample_id"
+ ],
+ "fields": [
+  {
+   "fieldname": "pool_no",
+   "fieldtype": "Data",
+   "in_list_view": 1,
+   "label": "Pool No."
+  },
+  {
+   "fieldname": "start_sample_id",
+   "fieldtype": "Select",
+   "in_list_view": 1,
+   "label": "Start Sample ID"
+  },
+  {
+   "fieldname": "end_sample_id",
+   "fieldtype": "Select",
+   "in_list_view": 1,
+   "label": "End Sample ID"
+  }
+ ],
+ "grid_page_length": 50,
+ "index_web_pages_for_search": 1,
+ "istable": 1,
+ "links": [],
+ "modified": "2026-07-15 11:45:06.054093",
+ "modified_by": "Administrator",
+ "module": "Ybl",
+ "name": "Pool Registration",
+ "owner": "Administrator",
+ "permissions": [],
+ "row_format": "Dynamic",
+ "rows_threshold_for_grid_search": 20,
+ "sort_field": "creation",
+ "sort_order": "DESC",
+ "states": []
+}

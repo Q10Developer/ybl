@@ -1,0 +1,91 @@
+{
+ "actions": [],
+ "allow_bulk_edit": 1,
+ "allow_rename": 1,
+ "creation": "2026-08-07 10:49:22.111484",
+ "doctype": "DocType",
+ "editable_grid": 1,
+ "engine": "InnoDB",
+ "field_order": [
+  "pool_no",
+  "start_sample_id",
+  "end_sample_id",
+  "cea_activity_roche",
+  "ca_125_activity_roche",
+  "ca_72_4_activity_roche",
+  "hbsag_roche_pool",
+  "hiv_roche_pool",
+  "ahcv_roche_pool"
+ ],
+ "fields": [
+  {
+   "fieldname": "pool_no",
+   "fieldtype": "Data",
+   "in_list_view": 1,
+   "label": "Pool No."
+  },
+  {
+   "fieldname": "start_sample_id",
+   "fieldtype": "Data",
+   "in_list_view": 1,
+   "label": "Start Sample ID"
+  },
+  {
+   "fieldname": "end_sample_id",
+   "fieldtype": "Data",
+   "in_list_view": 1,
+   "label": "End Sample ID"
+  },
+  {
+   "fieldname": "cea_activity_roche",
+   "fieldtype": "Data",
+   "in_list_view": 1,
+   "label": "CEA Activity- Roche"
+  },
+  {
+   "fieldname": "ca_125_activity_roche",
+   "fieldtype": "Data",
+   "in_list_view": 1,
+   "label": "CA 125 Activity- Roche"
+  },
+  {
+   "fieldname": "ca_72_4_activity_roche",
+   "fieldtype": "Data",
+   "in_list_view": 1,
+   "label": "CA 72-4 Activity- Roche"
+  },
+  {
+   "fieldname": "hbsag_roche_pool",
+   "fieldtype": "Data",
+   "in_list_view": 1,
+   "label": "HBsAg Roche Pool"
+  },
+  {
+   "fieldname": "hiv_roche_pool",
+   "fieldtype": "Data",
+   "in_list_view": 1,
+   "label": "HIV Roche Pool"
+  },
+  {
+   "fieldname": "ahcv_roche_pool",
+   "fieldtype": "Data",
+   "in_list_view": 1,
+   "label": "AHCV Roche Pool"
+  }
+ ],
+ "grid_page_length": 50,
+ "index_web_pages_for_search": 1,
+ "istable": 1,
+ "links": [],
+ "modified": "2026-08-07 11:14:51.695231",
+ "modified_by": "Administrator",
+ "module": "Ybl",
+ "name": "Pool Test Table",
+ "owner": "Administrator",
+ "permissions": [],
+ "row_format": "Dynamic",
+ "rows_threshold_for_grid_search": 20,
+ "sort_field": "creation",
+ "sort_order": "DESC",
+ "states": []
+}

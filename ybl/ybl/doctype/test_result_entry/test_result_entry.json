@@ -8,11 +8,18 @@
  "field_order": [
   "indivisual_test_result_section",
   "sample_registartion",
+  "sample_id",
+  "pool_no",
+  "dilution",
+  "volume_after_qc",
+  "cross_percent",
+  "column_break_tzkc",
   "test_name",
   "value",
-  "unit",
+  "actual_value",
   "calculate_content",
   "content",
+  "unit",
   "remark",
   "section_break_brh1",
   "amended_from"
@@ -74,13 +81,48 @@
    "fieldtype": "Link",
    "label": "Test Name",
    "options": "Test Master"
+  },
+  {
+   "fieldname": "sample_id",
+   "fieldtype": "Data",
+   "label": "Sample ID"
+  },
+  {
+   "fieldname": "pool_no",
+   "fieldtype": "Data",
+   "label": "Pool No."
+  },
+  {
+   "fieldname": "dilution",
+   "fieldtype": "Data",
+   "label": "Dilution"
+  },
+  {
+   "fieldname": "column_break_tzkc",
+   "fieldtype": "Column Break"
+  },
+  {
+   "fetch_from": "sample_registartion.volume_after_qc",
+   "fieldname": "volume_after_qc",
+   "fieldtype": "Data",
+   "label": "Volume After QC"
+  },
+  {
+   "fieldname": "actual_value",
+   "fieldtype": "Data",
+   "label": "Actual Value"
+  },
+  {
+   "fieldname": "cross_percent",
+   "fieldtype": "Percent",
+   "label": "% Contamination"
   }
  ],
  "grid_page_length": 50,
  "index_web_pages_for_search": 1,
  "is_submittable": 1,
  "links": [],
- "modified": "2026-07-07 13:50:36.920197",
+ "modified": "2026-08-04 19:10:40.945256",
  "modified_by": "Administrator",
  "module": "Ybl",
  "name": "Test Result Entry",

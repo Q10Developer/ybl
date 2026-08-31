@@ -132,13 +132,11 @@ app_license = "mit"
 # ---------------
 # Hook on document methods and events
 
-# doc_events = {
-# 	"*": {
-# 		"on_update": "method",
-# 		"on_cancel": "method",
-# 		"on_trash": "method"
-# 	}
-# }
+doc_events = {
+	"Test Result Entry": {
+		"on_submit": "ybl.ybl.doctype.test_result_entry.test_result_entry.on_submit" 
+	}
+}
 
 # Scheduled Tasks
 # ---------------

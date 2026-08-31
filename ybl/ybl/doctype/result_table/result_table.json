@@ -1,0 +1,197 @@
+{
+ "actions": [],
+ "allow_bulk_edit": 1,
+ "allow_rename": 1,
+ "creation": "2026-08-21 16:51:25.533614",
+ "doctype": "DocType",
+ "editable_grid": 1,
+ "engine": "InnoDB",
+ "field_order": [
+  "minipool_no",
+  "date_of_sampling",
+  "sample_count",
+  "volume",
+  "bmf",
+  "registration_no",
+  "date_of_result_release",
+  "time_of_result_release",
+  "qc_results",
+  "marker",
+  "hbsag",
+  "hiv",
+  "hcv",
+  "ca_15_3_uml",
+  "ca_19_9_uml",
+  "_contamination_wrt_ca_15_3",
+  "ca_125_kuml",
+  "cea_mgl",
+  "ca_72_4_uml",
+  "ca_125_kuml_eliza",
+  "quantitation_results_for_crp",
+  "date_of_result_release_for_ca_125",
+  "time_of_result_release_for_ca_125",
+  "ca_72_4_uml_i"
+ ],
+ "fields": [
+  {
+   "fieldname": "minipool_no",
+   "fieldtype": "Data",
+   "in_list_view": 1,
+   "label": "MiniPool No"
+  },
+  {
+   "fieldname": "date_of_sampling",
+   "fieldtype": "Datetime",
+   "in_list_view": 1,
+   "label": "Date of Sampling"
+  },
+  {
+   "fieldname": "sample_count",
+   "fieldtype": "Data",
+   "in_list_view": 1,
+   "label": "Sample Count"
+  },
+  {
+   "fieldname": "volume",
+   "fieldtype": "Data",
+   "in_list_view": 1,
+   "label": "Volume"
+  },
+  {
+   "fieldname": "bmf",
+   "fieldtype": "Data",
+   "in_list_view": 1,
+   "label": "BMF"
+  },
+  {
+   "fieldname": "registration_no",
+   "fieldtype": "Link",
+   "in_list_view": 1,
+   "label": "Registration No",
+   "options": "Sample Registration"
+  },
+  {
+   "fieldname": "date_of_result_release",
+   "fieldtype": "Date",
+   "in_list_view": 1,
+   "label": " Date of Result Release"
+  },
+  {
+   "fieldname": "time_of_result_release",
+   "fieldtype": "Time",
+   "in_list_view": 1,
+   "label": "Time of Result Release"
+  },
+  {
+   "fieldname": "qc_results",
+   "fieldtype": "Data",
+   "in_list_view": 1,
+   "label": "QC Results"
+  },
+  {
+   "fieldname": "marker",
+   "fieldtype": "Data",
+   "in_list_view": 1,
+   "label": " Marker "
+  },
+  {
+   "fieldname": "ca_15_3_uml",
+   "fieldtype": "Data",
+   "in_list_view": 1,
+   "label": "CA 15-3 (U/ML) "
+  },
+  {
+   "fieldname": "ca_19_9_uml",
+   "fieldtype": "Data",
+   "in_list_view": 1,
+   "label": "CA 19-9 (U/ML)"
+  },
+  {
+   "fieldname": "_contamination_wrt_ca_15_3",
+   "fieldtype": "Data",
+   "in_list_view": 1,
+   "label": "% Contamination w.rt CA 15-3"
+  },
+  {
+   "fieldname": "ca_125_kuml",
+   "fieldtype": "Data",
+   "in_list_view": 1,
+   "label": "CA 125 (KU/ML)"
+  },
+  {
+   "fieldname": "cea_mgl",
+   "fieldtype": "Data",
+   "in_list_view": 1,
+   "label": "CEA (mg/L)"
+  },
+  {
+   "fieldname": "ca_72_4_uml",
+   "fieldtype": "Data",
+   "in_list_view": 1,
+   "label": "CA 72-4 (U/ML)"
+  },
+  {
+   "fieldname": "ca_125_kuml_eliza",
+   "fieldtype": "Data",
+   "in_list_view": 1,
+   "label": "CA 125 (KU/ML) (Eliza)"
+  },
+  {
+   "fieldname": "quantitation_results_for_crp",
+   "fieldtype": "Data",
+   "in_list_view": 1,
+   "label": "Quantitation Results for CRP"
+  },
+  {
+   "fieldname": "date_of_result_release_for_ca_125",
+   "fieldtype": "Date",
+   "in_list_view": 1,
+   "label": "Date of Result Release for CA 125"
+  },
+  {
+   "fieldname": "time_of_result_release_for_ca_125",
+   "fieldtype": "Time",
+   "in_list_view": 1,
+   "label": "Time of Result Release for CA 125"
+  },
+  {
+   "fieldname": "ca_72_4_uml_i",
+   "fieldtype": "Data",
+   "in_list_view": 1,
+   "label": "CA 72_4 (U/ML) (I)"
+  },
+  {
+   "fieldname": "hbsag",
+   "fieldtype": "Data",
+   "in_list_view": 1,
+   "label": "HBsAG"
+  },
+  {
+   "fieldname": "hiv",
+   "fieldtype": "Data",
+   "in_list_view": 1,
+   "label": "HIV"
+  },
+  {
+   "fieldname": "hcv",
+   "fieldtype": "Data",
+   "in_list_view": 1,
+   "label": "HCV"
+  }
+ ],
+ "grid_page_length": 50,
+ "index_web_pages_for_search": 1,
+ "istable": 1,
+ "links": [],
+ "modified": "2026-08-24 17:40:34.287452",
+ "modified_by": "Administrator",
+ "module": "Ybl",
+ "name": "Result Table",
+ "owner": "Administrator",
+ "permissions": [],
+ "row_format": "Dynamic",
+ "rows_threshold_for_grid_search": 20,
+ "sort_field": "creation",
+ "sort_order": "DESC",
+ "states": []
+}

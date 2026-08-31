@@ -1,0 +1,77 @@
+{
+ "actions": [],
+ "allow_bulk_edit": 1,
+ "allow_rename": 1,
+ "creation": "2026-07-16 10:09:49.605978",
+ "doctype": "DocType",
+ "editable_grid": 1,
+ "engine": "InnoDB",
+ "field_order": [
+  "test_result_entry",
+  "sample_id",
+  "test_name",
+  "value",
+  "actual_value",
+  "cross_percent"
+ ],
+ "fields": [
+  {
+   "fieldname": "test_result_entry",
+   "fieldtype": "Link",
+   "in_list_view": 1,
+   "label": "Test Result Entry",
+   "options": "Test Result Entry"
+  },
+  {
+   "fetch_from": "test_result_entry.value",
+   "fieldname": "value",
+   "fieldtype": "Data",
+   "in_list_view": 1,
+   "label": "Value"
+  },
+  {
+   "fetch_from": "test_result_entry.sample_id",
+   "fieldname": "sample_id",
+   "fieldtype": "Data",
+   "in_list_view": 1,
+   "label": "Sample ID"
+  },
+  {
+   "fetch_from": "test_result_entry.actual_value",
+   "fieldname": "actual_value",
+   "fieldtype": "Data",
+   "in_list_view": 1,
+   "label": "Actual Value"
+  },
+  {
+   "fetch_from": "test_result_entry.test_name",
+   "fieldname": "test_name",
+   "fieldtype": "Link",
+   "in_list_view": 1,
+   "label": "Test Name",
+   "options": "Test Master"
+  },
+  {
+   "fetch_from": "test_result_entry.cross_percent",
+   "fieldname": "cross_percent",
+   "fieldtype": "Percent",
+   "in_list_view": 1,
+   "label": "% Contamination"
+  }
+ ],
+ "grid_page_length": 50,
+ "index_web_pages_for_search": 1,
+ "istable": 1,
+ "links": [],
+ "modified": "2026-08-20 11:53:48.169089",
+ "modified_by": "Administrator",
+ "module": "Ybl",
+ "name": "Sample Result Table",
+ "owner": "Administrator",
+ "permissions": [],
+ "row_format": "Dynamic",
+ "rows_threshold_for_grid_search": 20,
+ "sort_field": "creation",
+ "sort_order": "DESC",
+ "states": []
+}
