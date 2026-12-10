@@ -30,29 +30,39 @@
   "test_selection_section",
   "test_name",
   "test_profile",
+  "invalid_sample_selection_section",
+  "invalid_sample_table",
   "pool_registration_section",
+  "no_of_samples_in_one_pool",
   "pool_details",
   "accession_tab",
   "status",
+  "test_dilution",
+  "ready_to_test",
   "ca_15_3_and_pool_tests_tab",
   "ca_15_3_and_pool_result_section",
   "ca_15_3_test_status",
   "ca_15_3_completed",
+  "ca_15_3_print",
   "ca_15_3_result",
   "pool_status",
   "pool_entry_count",
+  "pool_result_print",
   "pool_result",
   "pool_completed",
   "individual_pool_sample_result_section",
   "pool_sample_status",
   "pool_sample_count",
+  "individual_sample_print",
   "pool_sample_result",
   "pool_sample_completed",
   "ca_19_9_test_tab",
   "ca_19_9_result_section",
   "ca_19_9_test_status",
+  "ca_19_9_sample_list",
   "sample_id_list",
   "ca_19_9_count",
+  "ca_19_9_print",
   "ca_19_9_test_result",
   "ca_19_9_completed",
   "ca_72_4_and_id_tests_tab",
@@ -60,16 +70,19 @@
   "ca_72_4_and_id_status",
   "ca_72_4_and_id_count",
   "hbsag_count",
+  "ca72_4_hbsag_print",
   "ca_72_4_and_id_result",
   "ca_72_4_and_id_completed",
   "hbsag_completed",
   "hiv_hcv_section",
   "hiv_ststus",
   "hiv_count",
+  "hiv_print",
   "hiv_result",
   "hiv_completed",
   "hcv_status",
   "hcv_count",
+  "hcv_print",
   "hcv_result",
   "hcv_complted",
   "waiting_tab",
@@ -107,7 +120,7 @@
    "fieldname": "sample_description",
    "fieldtype": "Select",
    "label": "Sample Description",
-   "options": "\nCancer Fluid\nOther"
+   "options": "\nCancer Fluid\nAF/PF\nSeminal Fluid\nRenal Failure Urine\nMyeloma Urine\nCord Blood\nHBsAg Indian Blood Bag\nHBsAg Imported Blood Bag\nBuffy Coat\nBlood Plasma\nCanine Fluid & Feline Fluid\nHCG Urine\nPlacenta\nBiological Material\nNA"
   },
   {
    "description": "ml/Vial",
@@ -130,7 +143,7 @@
    "fieldname": "done_by_department",
    "fieldtype": "Select",
    "label": "Done By Department",
-   "options": "\nBulk Production\nBiologicals\nDSP\nCMB\nADL\nFermentation\nIDD\nAntibody\nQuality Control\nQuality Assurance"
+   "options": "\nADL\nBiologicals\nFermentation\nIDD\nLogistics\nBulk Production\nQuality Assurance\nQuality Control\nRM"
   },
   {
    "fieldname": "done_by_name",
@@ -177,6 +190,8 @@
   {
    "fieldname": "date_and_time",
    "fieldtype": "Datetime",
+   "in_filter": 1,
+   "in_standard_filter": 1,
    "label": "Date and Time",
    "read_only": 1
   },
@@ -217,17 +232,16 @@
    "label": "Result File"
   },
   {
-   "depends_on": "eval:doc.registration_type==\"Single Entry\"",
-   "fieldname": "individual_test_results",
-   "fieldtype": "Table",
-   "label": "Individual Test Results",
-   "options": "Sample Test Result Table"
-  },
-  {
    "fieldname": "registration_type",
    "fieldtype": "Select",
    "label": "Registration Type",
-   "options": "\nMultiple Entry\nSingle Entry"
+   "options": "\nMultiple Entry\nSingle Entry\nPool Only"
+  },
+  {
+   "fieldname": "sample_type",
+   "fieldtype": "Select",
+   "label": "Sample Type",
+   "options": "\nRaw Material\nIntermediate\nIn-Process\nBulk"
   },
   {
    "depends_on": "eval:doc.registration_type==\"Multiple Entry\"",
@@ -242,16 +256,64 @@
    "label": "End Sample ID"
   },
   {
+   "fieldname": "sample_details",
+   "fieldtype": "Small Text",
+   "label": "Sample Details"
+  },
+  {
+   "fieldname": "test_selection_section",
+   "fieldtype": "Section Break",
+   "label": "Test Selection"
+  },
+  {
+   "fieldname": "test_profile",
+   "fieldtype": "Table",
+   "label": "Test Profile",
+   "options": "Profile Child Table"
+  },
+  {
+   "fieldname": "invalid_sample_selection_section",
+   "fieldtype": "Section Break",
+   "label": "Invalid Sample Selection"
+  },
+  {
+   "fieldname": "invalid_sample_table",
+   "fieldtype": "Table",
+   "label": "Invalid Sample Table",
+   "options": "Sample Invalid Table"
+  },
+  {
    "fieldname": "pool_registration_section",
    "fieldtype": "Section Break",
    "label": "Pool Registration"
+  },
+  {
+   "fieldname": "no_of_samples_in_one_pool",
+   "fieldtype": "Int",
+   "label": "No. of Samples in one Pool"
   },
   {
    "depends_on": "eval:doc.registration_type==\"Multiple Entry\"",
    "fieldname": "pool_details",
    "fieldtype": "Table",
    "label": "Pool Details",
-   "options": "Pool Registration"
+   "options": "Pool Registration",
+   "read_only": 1
+  },
+  {
+   "depends_on": "eval:doc.status == \"Received\"",
+   "fieldname": "test_dilution",
+   "fieldtype": "Table",
+   "label": "Test Dilution",
+   "options": "Test Dilution Table",
+   "read_only_depends_on": "eval:doc.sample_description == \"Cancer Fluid\""
+  },
+  {
+   "default": "0",
+   "depends_on": "eval:doc.status == \"Received\"",
+   "fieldname": "ready_to_test",
+   "fieldtype": "Check",
+   "label": "Ready to test"
   },
   {
    "fieldname": "ca_15_3_and_pool_tests_tab",
@@ -265,64 +327,6 @@
    "label": "CA 15 - 3 and Pool Result"
   },
   {
-   "fieldname": "ca_15_3_result",
-   "fieldtype": "Table",
-   "label": "CA 15 - 3  Result",
-   "options": "Sample Result Table"
-  },
-  {
-   "fieldname": "pool_result",
-   "fieldtype": "Table",
-   "label": "Pool Result",
-   "options": "Pool Test Table"
-  },
-  {
-   "depends_on": "eval:doc.registration_type==\"Multiple Entry\" && doc.sample_description == \"Cancer Fluid\"",
-   "fieldname": "individual_pool_sample_result_section",
-   "fieldtype": "Section Break",
-   "label": "Individual Pool Sample Result"
-  },
-  {
-   "fieldname": "pool_sample_result",
-   "fieldtype": "Table",
-   "label": "Individual Sample Result",
-   "options": "Individual Pool Test Table"
-  },
-  {
-   "fieldname": "ca_19_9_test_tab",
-   "fieldtype": "Tab Break",
-   "label": "CA 19 - 9  Test"
-  },
-  {
-   "depends_on": "eval:doc.registration_type==\"Multiple Entry\" && doc.sample_description == \"Cancer Fluid\"",
-   "fieldname": "ca_19_9_result_section",
-   "fieldtype": "Section Break",
-   "label": "CA 19 - 9 Result"
-  },
-  {
-   "fieldname": "ca_19_9_test_result",
-   "fieldtype": "Table",
-   "label": "CA 19 - 9 Test Result",
-   "options": "Sample Result Table"
-  },
-  {
-   "fieldname": "ca_72_4_and_id_tests_tab",
-   "fieldtype": "Tab Break",
-   "label": "CA 72 - 4 and ID Tests"
-  },
-  {
-   "depends_on": "eval:doc.registration_type==\"Multiple Entry\" && doc.sample_description == \"Cancer Fluid\"",
-   "fieldname": "ca_72_4_and_id_section",
-   "fieldtype": "Section Break",
-   "label": "CA 72 - 4 and ID"
-  },
-  {
-   "fieldname": "ca_72_4_and_id_result",
-   "fieldtype": "Table",
-   "label": "CA 72 - 4 and ID Result",
-   "options": "Sample Result Table"
-  },
-  {
    "fieldname": "ca_15_3_test_status",
    "fieldtype": "HTML",
    "label": "CA 15-3 Test Status"
@@ -334,21 +338,16 @@
    "read_only": 1
   },
   {
-   "fieldname": "test_profile",
+   "button_color": "Primary",
+   "fieldname": "ca_15_3_print",
+   "fieldtype": "Button",
+   "label": "CA 15-3 Print"
+  },
+  {
+   "fieldname": "ca_15_3_result",
    "fieldtype": "Table",
-   "label": "Test Profile",
-   "options": "Profile Child Table"
-  },
-  {
-   "fieldname": "sample_type",
-   "fieldtype": "Select",
-   "label": "Sample Type",
-   "options": "\nRaw Material"
-  },
-  {
-   "fieldname": "test_selection_section",
-   "fieldtype": "Section Break",
-   "label": "Test Selection"
+   "label": "CA 15 - 3  Result",
+   "options": "Sample Result Table"
   },
   {
    "fieldname": "pool_status",
@@ -362,10 +361,33 @@
    "read_only": 1
   },
   {
+   "button_color": "Primary",
+   "fieldname": "pool_result_print",
+   "fieldtype": "Button",
+   "label": "Pool Result Print"
+  },
+  {
+   "fieldname": "pool_result",
+   "fieldtype": "Table",
+   "label": "Pool Result",
+   "options": "Pool Test Table"
+  },
+  {
    "fieldname": "pool_completed",
    "fieldtype": "Int",
    "label": "Pool Completed",
    "read_only": 1
+  },
+  {
+   "depends_on": "eval:doc.registration_type==\"Multiple Entry\" && doc.sample_description == \"Cancer Fluid\"",
+   "fieldname": "individual_pool_sample_result_section",
+   "fieldtype": "Section Break",
+   "label": "Individual Pool Sample Result"
+  },
+  {
+   "fieldname": "pool_sample_status",
+   "fieldtype": "HTML",
+   "label": "Pool Sample Status"
   },
   {
    "fieldname": "pool_sample_count",
@@ -374,15 +396,50 @@
    "read_only": 1
   },
   {
+   "button_color": "Primary",
+   "fieldname": "individual_sample_print",
+   "fieldtype": "Button",
+   "label": "Individual Sample Print"
+  },
+  {
+   "fieldname": "pool_sample_result",
+   "fieldtype": "Table",
+   "label": "Individual Sample Result",
+   "options": "Individual Pool Test Table"
+  },
+  {
    "fieldname": "pool_sample_completed",
    "fieldtype": "Int",
    "label": "Pool Sample Completed",
    "read_only": 1
   },
   {
+   "fieldname": "ca_19_9_test_tab",
+   "fieldtype": "Tab Break",
+   "label": "CA 19 - 9  Test"
+  },
+  {
+   "depends_on": "eval:doc.registration_type==\"Multiple Entry\" && doc.sample_description == \"Cancer Fluid\"",
+   "fieldname": "ca_19_9_result_section",
+   "fieldtype": "Section Break",
+   "label": "CA 19 - 9 Result"
+  },
+  {
    "fieldname": "ca_19_9_test_status",
    "fieldtype": "HTML",
    "label": "CA 19 - 8 Test Status"
+  },
+  {
+   "button_color": "Primary",
+   "fieldname": "ca_19_9_sample_list",
+   "fieldtype": "Button",
+   "label": "CA 19-9 Sample List"
+  },
+  {
+   "fieldname": "sample_id_list",
+   "fieldtype": "Table",
+   "label": "Sample ID List",
+   "options": "Unique Sample IDs Table"
   },
   {
    "fieldname": "ca_19_9_count",
@@ -391,10 +448,33 @@
    "read_only": 1
   },
   {
+   "button_color": "Primary",
+   "fieldname": "ca_19_9_print",
+   "fieldtype": "Button",
+   "label": "CA 19-9 Print"
+  },
+  {
+   "fieldname": "ca_19_9_test_result",
+   "fieldtype": "Table",
+   "label": "CA 19 - 9 Test Result",
+   "options": "Sample Result Table"
+  },
+  {
    "fieldname": "ca_19_9_completed",
    "fieldtype": "Int",
    "label": "CA 19 - 9 Completed",
    "read_only": 1
+  },
+  {
+   "fieldname": "ca_72_4_and_id_tests_tab",
+   "fieldtype": "Tab Break",
+   "label": "CA 72 - 4 and ID Tests"
+  },
+  {
+   "depends_on": "eval:doc.registration_type==\"Multiple Entry\" && doc.sample_description == \"Cancer Fluid\"",
+   "fieldname": "ca_72_4_and_id_section",
+   "fieldtype": "Section Break",
+   "label": "CA 72 - 4 and ID"
   },
   {
    "fieldname": "ca_72_4_and_id_status",
@@ -408,15 +488,34 @@
    "read_only": 1
   },
   {
+   "fieldname": "hbsag_count",
+   "fieldtype": "Int",
+   "label": "HBsAG Count",
+   "read_only": 1
+  },
+  {
+   "button_color": "Primary",
+   "fieldname": "ca72_4_hbsag_print",
+   "fieldtype": "Button",
+   "label": "CA 72-4 & HBsAg Print"
+  },
+  {
+   "fieldname": "ca_72_4_and_id_result",
+   "fieldtype": "Table",
+   "label": "CA 72 - 4 and ID Result",
+   "options": "Sample Result Table"
+  },
+  {
    "fieldname": "ca_72_4_and_id_completed",
    "fieldtype": "Int",
    "label": "CA 72-4 and ID Completed",
    "read_only": 1
   },
   {
-   "fieldname": "pool_sample_status",
-   "fieldtype": "HTML",
-   "label": "Pool Sample Status"
+   "fieldname": "hbsag_completed",
+   "fieldtype": "Int",
+   "label": "HBsAG Completed",
+   "read_only": 1
   },
   {
    "depends_on": "eval:doc.registration_type==\"Multiple Entry\" && doc.sample_description == \"Cancer Fluid\"",
@@ -434,6 +533,12 @@
    "fieldtype": "Int",
    "label": "HIV Count",
    "read_only": 1
+  },
+  {
+   "button_color": "Primary",
+   "fieldname": "hiv_print",
+   "fieldtype": "Button",
+   "label": "HIV Print"
   },
   {
    "fieldname": "hiv_result",
@@ -459,6 +564,12 @@
    "read_only": 1
   },
   {
+   "button_color": "Primary",
+   "fieldname": "hcv_print",
+   "fieldtype": "Button",
+   "label": "HCV Print"
+  },
+  {
    "fieldname": "hcv_result",
    "fieldtype": "Table",
    "label": "HCV Result",
@@ -471,27 +582,11 @@
    "read_only": 1
   },
   {
-   "fieldname": "hbsag_count",
-   "fieldtype": "Int",
-   "label": "HBsAG Count",
-   "read_only": 1
-  },
-  {
-   "fieldname": "hbsag_completed",
-   "fieldtype": "Int",
-   "label": "HBsAG Completed",
-   "read_only": 1
-  },
-  {
-   "fieldname": "sample_details",
-   "fieldtype": "Small Text",
-   "label": "Sample Details"
-  },
-  {
-   "fieldname": "sample_id_list",
+   "depends_on": "eval:doc.registration_type==\"Single Entry\"",
+   "fieldname": "individual_test_results",
    "fieldtype": "Table",
-   "label": "Sample ID List",
-   "options": "Unique Sample IDs Table"
+   "label": "Individual Test Results",
+   "options": "Sample Test Result Table"
   },
   {
    "fieldname": "remark",
@@ -520,7 +615,7 @@
  "index_web_pages_for_search": 1,
  "is_submittable": 1,
  "links": [],
- "modified": "2026-08-25 11:36:23.763794",
+ "modified": "2026-11-20 14:50:48.733992",
  "modified_by": "Administrator",
  "module": "Ybl",
  "name": "Sample Registration",
@@ -546,5 +641,6 @@
  "sort_field": "creation",
  "sort_order": "DESC",
  "states": [],
- "title_field": "sample_registration_id"
+ "title_field": "sample_registration_id",
+ "track_changes": 1
 }

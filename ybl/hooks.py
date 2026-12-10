@@ -135,8 +135,22 @@ app_license = "mit"
 doc_events = {
 	"Test Result Entry": {
 		"on_submit": "ybl.ybl.doctype.test_result_entry.test_result_entry.on_submit" 
-	}
+	},
+    "HL7 Result": {
+        "after_insert": "ybl.instrument_result_sync.sync_from_hl7_result"
+    },
+    "ASTM Listener Result": {
+        "after_insert": "ybl.instrument_result_sync.sync_from_astm_listener_result"
+    },
 }
+
+# doc_events = {
+# 	"*": {
+# 		"on_update": "method",
+# 		"on_cancel": "method",
+# 		"on_trash": "method"
+# 	}
+# }
 
 # Scheduled Tasks
 # ---------------
@@ -248,3 +262,13 @@ doc_events = {
 # List of apps whose translatable strings should be excluded from this app's translations.
 # ignore_translatable_strings_from = []
 
+
+
+# Automatic QC screening recovery
+scheduler_events = {
+    "cron": {
+        "*/5 * * * *": [
+            "ybl.screening_coordinator.recover_pending_screening"
+        ]
+    }
+}

@@ -2,14 +2,15 @@
  "actions": [],
  "allow_bulk_edit": 1,
  "allow_rename": 1,
- "creation": "2026-07-15 10:58:11.610876",
+ "creation": "2026-08-26 11:23:45.548560",
  "doctype": "DocType",
  "editable_grid": 1,
  "engine": "InnoDB",
  "field_order": [
   "pool_no",
   "start_sample_id",
-  "end_sample_id"
+  "end_sample_id",
+  "total_samples"
  ],
  "fields": [
   {
@@ -29,13 +30,19 @@
    "fieldtype": "Select",
    "in_list_view": 1,
    "label": "End Sample ID"
+  },
+  {
+   "fieldname": "total_samples",
+   "fieldtype": "Data",
+   "in_list_view": 1,
+   "label": "Total Samples"
   }
  ],
  "grid_page_length": 50,
  "index_web_pages_for_search": 1,
  "istable": 1,
  "links": [],
- "modified": "2026-07-15 11:45:06.054093",
+ "modified": "2026-11-04 12:44:06.609318",
  "modified_by": "Administrator",
  "module": "Ybl",
  "name": "Pool Registration",

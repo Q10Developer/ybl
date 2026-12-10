@@ -2,39 +2,39 @@
 // For license information, please see license.txt
 
 sample_statusfield = {
-    "CA 15-3 Activity- Roche": "ca_15_3_test_status",
-    "CA 19-9 Activity- Roche": "ca_19_9_test_status",
-    "CA 72-4 Activity- Roche": "ca_72_4_and_id_status",
-    "HBsAg Roche": "ca_72_4_and_id_status",
-    "HIV Roche": "hiv_ststus",
-    "AHCV Roche": "hcv_status",
+    "CA15-3 2": "ca_15_3_test_status",
+    "CA19-9": "ca_19_9_test_status",
+    "CA72-4": "ca_72_4_and_id_status",
+    "HBSAGII": "ca_72_4_and_id_status",
+    "AHIV": "hiv_ststus",
+    "A HCV2": "hcv_status",
 }
 
 sample_resultfield = {
-    "CA 15-3 Activity- Roche": "ca_15_3_result",
-    "CA 19-9 Activity- Roche": "ca_19_9_test_result",
-    "CA 72-4 Activity- Roche": "ca_72_4_and_id_result",
-    "HBsAg Roche": "ca_72_4_and_id_result",
-    "HIV Roche": "hiv_result",
-    "AHCV Roche": "hcv_result",
+    "CA15-3 2": "ca_15_3_result",
+    "CA19-9": "ca_19_9_test_result",
+    "CA72-4": "ca_72_4_and_id_result",
+    "HBSAGII": "ca_72_4_and_id_result",
+    "AHIV": "hiv_result",
+    "A HCV2": "hcv_result",
 }
 
 individual_statusfield = {
-    "HBsAg Roche": "pool_sample_status",
-    "HIV Roche": "pool_sample_status",
-    "AHCV Roche": "pool_sample_status",
-    "CA 72-4 Activity- Roche Pool": "pool_sample_status",
-    "CA 125 Activity- Roche": "pool_sample_status",
-    "CEA Activity- Roche": "pool_sample_status",
+    "HBSAGII": "pool_sample_status",
+    "AHIV": "pool_sample_status",
+    "A HCV2": "pool_sample_status",
+    "CA72-4 Pool": "pool_sample_status",
+    "CA125 Pool": "pool_sample_status",
+    "CEA Pool": "pool_sample_status",
 }
 
 individual_resultfield = {
-    "HBsAg Roche": "pool_sample_result",
-    "HIV Roche": "pool_sample_result",
-    "AHCV Roche": "pool_sample_result",
-    "CA 72-4 Activity- Roche Pool": "pool_sample_result",
-    "CA 125 Activity- Roche": "pool_sample_result",
-    "CEA Activity- Roche": "pool_sample_result",
+    "HBSAGII": "pool_sample_result",
+    "AHIV": "pool_sample_result",
+    "A HCV2": "pool_sample_result",
+    "CA72-4 Pool": "pool_sample_result",
+    "CA125 Pool": "pool_sample_result",
+    "CEA Pool": "pool_sample_result",
 }
 
 all_table_rows = [
@@ -49,7 +49,48 @@ all_table_rows = [
 ]
 
 frappe.ui.form.on("Sample Registration", {
+    no_of_samples_in_one_pool: function(frm) {
+ 
+        if (frm.doc.sample_description !== 'Cancer Fluid') return;
+        if (frm.doc.registration_type !== 'Multiple Entry') return;
+        if (!frm.doc.start_sample_id || !frm.doc.end_sample_id) return;
+        if (!(cint(frm.doc.no_of_samples_in_one_pool) > 0)) return;
+ 
+        // Test Result Entry rows are created from pool_details on the first save only,
+        // so pools must not be regenerated once the registration is saved.
+        if (!frm.is_new()) {
+            frappe.msgprint(__('Pools can only be generated before the first save. Test entries already exist for this registration.'));
+            return;
+        }
+ 
+        return frappe.call({
+            method: 'ybl.ybl.doctype.sample_registration.sample_registration.generate_pool_details',
+            args: {
+                start_sample_id: frm.doc.start_sample_id,
+                end_sample_id: frm.doc.end_sample_id,
+                no_of_samples_in_one_pool: frm.doc.no_of_samples_in_one_pool,
+                invalid_sample_ids: (frm.doc.invalid_sample_table || [])
+                    .map(row => row.sample_id)
+                    .filter(Boolean)
+            },
+            freeze: true,                                   // blocks the whole UI until finished
+            freeze_message: __('Pool Are Getting Created')
+        }).then(r => {
+            frm.clear_table('pool_details');
+ 
+            (r.message || []).forEach(pool => {
+                let row = frm.add_child('pool_details');
+                row.start_sample_id = pool.start_sample_id;
+                row.end_sample_id = pool.end_sample_id;
+                row.pool_no = pool.pool_no;
+                row.total_samples = pool.total_samples;
+            });
+ 
+            frm.refresh_field('pool_details');
+        });
+    },
     refresh(frm) {
+        // hide_submit_until_completed(frm);
         //HIDE ADD ROW AND EDIT OPTION FROM CHILD TABLES
         all_table_rows.forEach(fieldname  => {
             // Hide Add Row button
@@ -68,8 +109,10 @@ frappe.ui.form.on("Sample Registration", {
             frm.set_df_property(fieldname, "read_only", 1);
         });
         
-        apply_conditional_coloring(frm, 'pool_sample_result');
-        apply_conditional_coloring(frm, 'pool_result');
+        // apply_conditional_coloring(frm, 'pool_sample_result');
+        // apply_conditional_coloring(frm, 'pool_result');
+
+        // apply_conditional_coloring(frm);
 
         if (frm.doc.count) {
             if (frm.doc.ca_15_3_completed == frm.doc.count) {
@@ -133,7 +176,7 @@ frappe.ui.form.on("Sample Registration", {
 
         if(frm.doc.ca_72_4_and_id_count || frm.doc.hbsag_count){
             if(frm.doc.ca_72_4_and_id_completed == frm.doc.ca_72_4_and_id_count || frm.doc.hbsag_completed == frm.doc.hbsag_count){
-                // handle_test_results(frm, "CA 72-4 Activity- Roche");
+                // handle_test_results(frm, "CA72-4");
                 let rows = frm.doc.ca_72_4_and_id_result ? frm.doc.ca_72_4_and_id_result.length :0;
 
                 if(rows > 0){
@@ -213,22 +256,22 @@ frappe.ui.form.on("Sample Registration", {
     },
     // status(frm) {
     //     if(frm.doc.ca_15_3_completed  <= frm.doc.count ){
-    //         handle_test_results(frm, "CA 15-3 Activity- Roche");
+    //         handle_test_results(frm, "CA15-3 2");
     //     }
     //     if(frm.doc.ca_19_9_completed <= frm.doc.ca_19_9_count && frm.doc.pool_sample_completed === frm.doc.pool_sample_count){
-    //         handle_test_results(frm, "CA 19-9 Activity- Roche");
+    //         handle_test_results(frm, "CA19-9");
     //     }
     //     if(frm.doc.ca_72_4_and_id_completed <= frm.doc.ca_72_4_and_id_count && frm.doc.ca_19_9_completed === frm.doc.ca_19_9_count){
-    //         handle_test_results(frm, "CA 72-4 Activity- Roche");
+    //         handle_test_results(frm, "CA72-4");
     //     }
     //     if(frm.doc.hbsag_completed <= frm.doc.hbsag_count && frm.doc.ca_72_4_and_id_completed === frm.doc.ca_72_4_and_id_count){
-    //         handle_test_results(frm, "HBsAg Roche");
+    //         handle_test_results(frm, "HBSAGII");
     //     }
     //     if(frm.doc.hiv_completed <= frm.doc.hiv_count && frm.doc.hbsag_completed === frm.doc.hbsag_count){
-    //         handle_test_results(frm, "HIV Roche");
+    //         handle_test_results(frm, "AHIV");
     //     }
     //     if(frm.doc.hcv_complted <= frm.doc.hcv_count && frm.doc.hiv_completed === frm.doc.hiv_count){
-    //         handle_test_results(frm, "AHCV Roche");
+    //         handle_test_results(frm, "A HCV2");
     //     }
     //     if(frm.doc.pool_sample_completed <= frm.doc.pool_sample_count && frm.doc.pool_completed == frm.doc.pool_entry_count){
     //         handle_individual_pool_results(frm);
@@ -244,6 +287,8 @@ frappe.ui.form.on("Sample Registration", {
 
         frappe.realtime.on("results_ready", function(data) {
             if (data.registration === frm.doc.name) {
+                if (frm.doc.custom_screening_state) return;
+
                 // Run your append logic immediately
                 // handle_ca_15_3_logic(frm, data.test_name);
                 handle_test_results(frm, data.test_name);
@@ -252,6 +297,8 @@ frappe.ui.form.on("Sample Registration", {
 
         frappe.realtime.on("pool_result_ready", function(data){
             if(data.registration === frm.doc.name){
+                if (frm.doc.custom_screening_state) return;
+
                 // handle_test_results(frm, data.test_name);
                 handle_pool_result(frm);
             }
@@ -259,70 +306,89 @@ frappe.ui.form.on("Sample Registration", {
 
         frappe.realtime.on("pool_individual_results_ready", function(data){
             if(data.registration === frm.doc.name){
+                if (frm.doc.custom_screening_state) return;
+
                 handle_individual_pool_results(frm);
             }
         })
-    },
 
-    sample_description(frm) {
-        maybe_set_sample_id(frm);
-    },
-    registration_type(frm) {
-        maybe_set_sample_id(frm);
-    }
-});
+        frappe.realtime.on("screening_completed", function(data) {
+            if (!data || data.registration !== frm.doc.name) return;
 
+            if (cur_frm !== frm) return;
 
-frappe.ui.form.on("Pool Registration", {   // adjust to your actual child doctype name
-    start_sample_id(frm, cdt, cdn) {
-        set_pool_no(frm, cdt, cdn);
-    },
-    end_sample_id(frm, cdt, cdn) {
-        set_pool_no(frm, cdt, cdn);
-    }
-});
-
-function set_pool_no(frm, cdt, cdn) {
-    let row = locals[cdt][cdn];
-    if (!row.start_sample_id || !row.end_sample_id) return;
-
-    let start_match = row.start_sample_id.match(/^(.*?)(\d+)$/);
-    let end_match = row.end_sample_id.match(/^(.*?)(\d+)$/);
-    if (!start_match || !end_match) return;
-
-    if (start_match[1] !== end_match[1]) {
-        frappe.msgprint("Start and End Sample ID prefixes must match.");
-        return;
-    }
-
-    frappe.model.set_value(cdt, cdn, "pool_no", `${start_match[1]}/${start_match[2]}-${end_match[2]}`);
-}
-
-function maybe_set_sample_id(frm) {
-    if (!frm.is_new()) return;
-    if (frm.doc.sample_description != "Cancer Fluid") return;
-
-    if (frm.doc.registration_type == "Multiple Entry") {
-        fetch_next_sample_id(frm, "start_sample_id");
-    } else if (frm.doc.registration_type == "Single Entry") {
-        fetch_next_sample_id(frm, "sample_id");
-    }
-}
-
-function fetch_next_sample_id(frm, fieldname) {
-    frappe.call({
-        method: "ybl.ybl.doctype.sample_registration.sample_registration.get_next_start_sample_id",
-        args: {
-            sample_description: frm.doc.sample_description,
-            include_month: 1   // set to 1 if you adopt the month-inclusive format
-        },
-        callback: function(r) {
-            if (r.message) {
-                frm.set_value(fieldname, r.message);
+            if (frm.is_dirty()) {
+                frappe.msgprint(
+                    "Screening results have been updated by the server. " +
+                    "Please review your unsaved changes before reloading."
+                );
+                return;
             }
-        }
-    });
-}
+
+            frm.reload_doc();
+        });
+
+    },
+
+    // sample_description(frm) {
+    //     maybe_set_sample_id(frm);
+    // },
+    // registration_type(frm) {
+    //     maybe_set_sample_id(frm);
+    // }
+});
+
+
+// frappe.ui.form.on("Pool Registration", {   // adjust to your actual child doctype name
+//     start_sample_id(frm, cdt, cdn) {
+//         set_pool_no(frm, cdt, cdn);
+//     },
+//     end_sample_id(frm, cdt, cdn) {
+//         set_pool_no(frm, cdt, cdn);
+//     }
+// });
+
+// function set_pool_no(frm, cdt, cdn) {
+//     let row = locals[cdt][cdn];
+//     if (!row.start_sample_id || !row.end_sample_id) return;
+
+//     let start_match = row.start_sample_id.match(/^(.*?)(\d+)$/);
+//     let end_match = row.end_sample_id.match(/^(.*?)(\d+)$/);
+//     if (!start_match || !end_match) return;
+
+//     if (start_match[1] !== end_match[1]) {
+//         frappe.msgprint("Start and End Sample ID prefixes must match.");
+//         return;
+//     }
+
+//     frappe.model.set_value(cdt, cdn, "pool_no", `${start_match[1]}/${start_match[2]}-${end_match[2]} Pool`);
+// }
+
+// function maybe_set_sample_id(frm) {
+//     if (!frm.is_new()) return;
+//     if (frm.doc.sample_description != "Cancer Fluid") return;
+
+//     if (frm.doc.registration_type == "Multiple Entry") {
+//         fetch_next_sample_id(frm, "start_sample_id");
+//     } else if (frm.doc.registration_type == "Single Entry") {
+//         fetch_next_sample_id(frm, "sample_id");
+//     }
+// }
+
+// function fetch_next_sample_id(frm, fieldname) {
+//     frappe.call({
+//         method: "ybl.ybl.doctype.sample_registration.sample_registration.get_next_start_sample_id",
+//         args: {
+//             sample_description: frm.doc.sample_description,
+//             include_month: 1   // set to 1 if you adopt the month-inclusive format
+//         },
+//         callback: function(r) {
+//             if (r.message) {
+//                 frm.set_value(fieldname, r.message);
+//             }
+//         }
+//     });
+// }
 
 function call_backend(frm, method, extra_args) {
     frm.__call_queue = frm.__call_queue || Promise.resolve();
@@ -356,195 +422,395 @@ function show_html_status(frm, statusfield, isCompleted){
     }
 }
 
-async function apply_conditional_coloring(frm, table_fieldname) {
+// async function apply_conditional_coloring(frm, table_fieldname) {
 
-    const table_field = frm.fields_dict[table_fieldname];
+//     const table_field = frm.fields_dict[table_fieldname];
 
-    if (!table_field || !table_field.grid) {
-        return;
-    }
+//     if (!table_field || !table_field.grid) {
+//         return;
+//     }
 
-    const child_doctype = table_field.df.options;
+//     const child_doctype = table_field.df.options;
 
-    if (!child_doctype) {
-        return;
-    }
+//     if (!child_doctype) {
+//         return;
+//     }
 
-    const meta = frappe.get_meta(child_doctype);
+//     const meta = frappe.get_meta(child_doctype);
 
-    // Dynamically get columns
-    const columns = meta.fields.filter(field => {
-        return ![
-            "Section Break",
-            "Column Break",
-            "HTML",
-            "Button",
-            "Table",
-            "Table MultiSelect"
-        ].includes(field.fieldtype);
-    });
-
-
-    // Process every row
-    for (const grid_row of table_field.grid.grid_rows) {
-
-        const row = grid_row.doc;
-
-        // Process every column
-        for (const column of columns) {
-
-            const fieldname = column.fieldname;
-            const fieldlabel = column.label;
-            const fieldvalue = row[fieldname];
-
-            // Skip empty values
-            if (
-                fieldvalue === undefined ||
-                fieldvalue === null ||
-                fieldvalue === ""
-            ) {
-                continue;
-            }
+//     // Dynamically get columns
+//     const columns = meta.fields.filter(field => {
+//         return ![
+//             "Section Break",
+//             "Column Break",
+//             "HTML",
+//             "Button",
+//             "Table",
+//             "Table MultiSelect"
+//         ].includes(field.fieldtype);
+//     });
 
 
-            const should_highlight = await check_condition(
-                row,
-                fieldname,
-                fieldlabel,
-                fieldvalue
-            );
+//     // Process every row
+//     for (const grid_row of table_field.grid.grid_rows) {
+
+//         const row = grid_row.doc;
+
+//         // Process every column
+//         for (const column of columns) {
+
+//             const fieldname = column.fieldname;
+//             const fieldlabel = column.label;
+//             const fieldvalue = row[fieldname];
+
+//             // Skip empty values
+//             if (
+//                 fieldvalue === undefined ||
+//                 fieldvalue === null ||
+//                 fieldvalue === ""
+//             ) {
+//                 continue;
+//             }
 
 
-            /*
-             * IMPORTANT:
-             *
-             * Find the actual DOM cell using:
-             *
-             * data-fieldname="fieldname"
-             *
-             * inside THIS particular grid row.
-             */
-            const cell = $(grid_row.wrapper).find(
-                `.col[data-fieldname="${CSS.escape(fieldname)}"]`
-            );
+//             const should_highlight = await check_condition(
+//                 row,
+//                 fieldname,
+//                 fieldlabel,
+//                 fieldvalue
+//             );
 
 
-            if (!cell.length) {
-                console.log(
-                    "Cell not found:",
-                    fieldname,
-                    row.name
-                );
-
-                continue;
-            }
-
-
-            if (should_highlight) {
-
-                cell.css({
-                    "background-color": "#90EE90"
-                });
-
-            } else {
-
-                // Remove old color if condition is false
-                cell.css({
-                    "background-color": ""
-                });
-            }
-        }
-    }
-}
+//             /*
+//              * IMPORTANT:
+//              *
+//              * Find the actual DOM cell using:
+//              *
+//              * data-fieldname="fieldname"
+//              *
+//              * inside THIS particular grid row.
+//              */
+//             const cell = $(grid_row.wrapper).find(
+//                 `.col[data-fieldname="${CSS.escape(fieldname)}"]`
+//             );
 
 
-async function check_condition(
-    doc,
-    fieldname,
-    fieldlabel,
-    fieldvalue
-) {
+//             if (!cell.length) {
+//                 console.log(
+//                     "Cell not found:",
+//                     fieldname,
+//                     row.name
+//                 );
 
-    const result = await frappe.db.get_value(
-        "Test Master",
-        fieldlabel,
-        [
-            "cutoff",
-            "condition"
-        ]
-    );
+//                 continue;
+//             }
 
 
-    if (!result || !result.message) {
-        return false;
-    }
+//             if (should_highlight) {
+
+//                 cell.css({
+//                     "background-color": "#90EE90"
+//                 });
+
+//             } else {
+
+//                 // Remove old color if condition is false
+//                 cell.css({
+//                     "background-color": ""
+//                 });
+//             }
+//         }
+//     }
+// }
 
 
-    const cutoff = result.message.cutoff;
-    const condition = result.message.condition;
+// async function check_condition(
+//     doc,
+//     fieldname,
+//     fieldlabel,
+//     fieldvalue
+// ) {
+
+//     const result = await frappe.db.get_value(
+//         "Test Master",
+//         fieldlabel,
+//         [
+//             "cutoff",
+//             "condition"
+//         ]
+//     );
 
 
-    if (
-        cutoff === undefined ||
-        cutoff === null ||
-        cutoff === "" ||
-        !condition
-    ) {
-        return false;
-    }
+//     if (!result || !result.message) {
+//         return false;
+//     }
 
 
-    return compare_value(
-        fieldvalue,
-        cutoff,
-        condition
-    );
-}
+//     const cutoff = result.message.cutoff;
+//     const condition = result.message.condition;
 
 
-function compare_value(fieldvalue, cutoff, condition) {
-
-    const value = parseFloat(fieldvalue);
-    const cutoff_value = parseFloat(cutoff);
-
-
-    // Numeric comparison
-    if (
-        !isNaN(value) &&
-        !isNaN(cutoff_value)
-    ) {
-
-        switch (condition) {
-
-            case ">":
-                return value > cutoff_value;
-
-            case "<":
-                return value < cutoff_value;
-
-            case ">=":
-                return value >= cutoff_value;
-
-            case "<=":
-                return value <= cutoff_value;
-
-            case "==":
-                return value === cutoff_value;
-
-            default:
-                return false;
-        }
-    }
+//     if (
+//         cutoff === undefined ||
+//         cutoff === null ||
+//         cutoff === "" ||
+//         !condition
+//     ) {
+//         return false;
+//     }
 
 
-    // String comparison
-    if (condition === "==") {
-        return String(fieldvalue) === String(cutoff);
-    }
+//     return compare_value(
+//         fieldvalue,
+//         cutoff,
+//         condition
+//     );
+// }
 
 
-    return false;
-}
+// function compare_value(fieldvalue, cutoff, condition) {
+
+//     const value = parseFloat(fieldvalue);
+//     const cutoff_value = parseFloat(cutoff);
+
+
+//     // Numeric comparison
+//     if (
+//         !isNaN(value) &&
+//         !isNaN(cutoff_value)
+//     ) {
+
+//         switch (condition) {
+
+//             case ">":
+//                 return value > cutoff_value;
+
+//             case "<":
+//                 return value < cutoff_value;
+
+//             case ">=":
+//                 return value >= cutoff_value;
+
+//             case "<=":
+//                 return value <= cutoff_value;
+
+//             case "==":
+//                 return value === cutoff_value;
+
+//             default:
+//                 return false;
+//         }
+//     }
+
+
+//     // String comparison
+//     if (condition === "==") {
+//         return String(fieldvalue) === String(cutoff);
+//     }
+
+
+//     return false;
+// }
+
+// async function apply_conditional_coloring(frm) {
+
+//     const table_fields = [
+//         "pool_sample_result",
+//         "pool_result"
+//     ];
+
+//     // Collect all Test Master labels from both tables
+//     const labels = new Set();
+
+//     table_fields.forEach(table_fieldname => {
+
+//         const table_field = frm.fields_dict[table_fieldname];
+
+//         if (!table_field || !table_field.grid) return;
+
+//         const child_doctype = table_field.df.options;
+
+//         if (!child_doctype) return;
+
+//         const meta = frappe.get_meta(child_doctype);
+
+//         const columns = meta.fields.filter(field => {
+//             return ![
+//                 "Section Break",
+//                 "Column Break",
+//                 "HTML",
+//                 "Button",
+//                 "Table",
+//                 "Table MultiSelect"
+//             ].includes(field.fieldtype);
+//         });
+
+//         table_field.grid.grid_rows.forEach(grid_row => {
+
+//             columns.forEach(column => {
+
+//                 const value = grid_row.doc[column.fieldname];
+
+//                 if (
+//                     value !== undefined &&
+//                     value !== null &&
+//                     value !== ""
+//                 ) {
+//                     labels.add(column.label);
+//                 }
+
+//             });
+
+//         });
+
+//     });
+
+//     if (!labels.size) return;
+
+//     // ONE database request to fetch all conditions
+//     const test_masters = await frappe.db.get_list(
+//         "Test Master",
+//         {
+//             filters: {
+//                 name: ["in", Array.from(labels)]
+//             },
+//             fields: [
+//                 "name",
+//                 "cutoff",
+//                 "condition"
+//             ],
+//             limit_page_length: 0
+//         }
+//     );
+
+//     // Create browser-side lookup
+//     const condition_map = {};
+
+//     test_masters.forEach(test => {
+
+//         condition_map[test.name] = {
+//             cutoff: test.cutoff,
+//             condition: test.condition
+//         };
+
+//     });
+
+//     // Process both tables locally
+//     table_fields.forEach(table_fieldname => {
+
+//         const table_field = frm.fields_dict[table_fieldname];
+
+//         if (!table_field || !table_field.grid) return;
+
+//         const child_doctype = table_field.df.options;
+//         const meta = frappe.get_meta(child_doctype);
+
+//         const columns = meta.fields.filter(field => {
+//             return ![
+//                 "Section Break",
+//                 "Column Break",
+//                 "HTML",
+//                 "Button",
+//                 "Table",
+//                 "Table MultiSelect"
+//             ].includes(field.fieldtype);
+//         });
+
+//         table_field.grid.grid_rows.forEach(grid_row => {
+
+//             const row = grid_row.doc;
+
+//             columns.forEach(column => {
+
+//                 const fieldname = column.fieldname;
+//                 const fieldlabel = column.label;
+//                 const fieldvalue = row[fieldname];
+
+//                 const cell = $(grid_row.wrapper).find(
+//                     `.col[data-fieldname="${CSS.escape(fieldname)}"]`
+//                 );
+
+//                 if (!cell.length) return;
+
+//                 const test = condition_map[fieldlabel];
+
+//                 if (
+//                     fieldvalue === undefined ||
+//                     fieldvalue === null ||
+//                     fieldvalue === "" ||
+//                     !test ||
+//                     test.cutoff === undefined ||
+//                     test.cutoff === null ||
+//                     test.cutoff === "" ||
+//                     !test.condition
+//                 ) {
+
+//                     cell.css("background-color", "");
+//                     return;
+
+//                 }
+
+//                 const should_highlight = compare_value(
+//                     fieldvalue,
+//                     test.cutoff,
+//                     test.condition
+//                 );
+
+//                 cell.css(
+//                     "background-color",
+//                     should_highlight ? "#90EE90" : ""
+//                 );
+
+//             });
+
+//         });
+
+//     });
+
+// }
+
+
+// function compare_value(fieldvalue, cutoff, condition) {
+
+//     const value = parseFloat(fieldvalue);
+//     const cutoff_value = parseFloat(cutoff);
+
+//     // Numeric comparison
+//     if (
+//         !isNaN(value) &&
+//         !isNaN(cutoff_value)
+//     ) {
+
+//         switch (condition) {
+
+//             case ">":
+//                 return value > cutoff_value;
+
+//             case "<":
+//                 return value < cutoff_value;
+
+//             case ">=":
+//                 return value >= cutoff_value;
+
+//             case "<=":
+//                 return value <= cutoff_value;
+
+//             case "==":
+//                 return value === cutoff_value;
+
+//             default:
+//                 return false;
+//         }
+
+//     }
+
+//     // String comparison
+//     if (condition === "==") {
+//         return String(fieldvalue) === String(cutoff);
+//     }
+
+//     return false;
+// }
 
 function handle_individual_pool_results(frm){
     if(frm.doc.status != "Received") return;
@@ -591,3 +857,14 @@ function handle_test_results(frm, test_name){
             }
         });
 }
+
+
+// function hide_submit_until_completed(frm) {
+//     if (frm.is_new() || frm.doc.docstatus !== 0) return;
+//     if (frm.doc.waiting_status === "Completed") return;
+
+//     const label = (frm.page.btn_primary && frm.page.btn_primary.text() || "").trim();
+//     if (label === __("Submit")) {
+//         frm.page.clear_primary_action();
+//     }
+// }

@@ -1,0 +1,136 @@
+{
+ "actions": [],
+ "allow_bulk_edit": 1,
+ "allow_rename": 1,
+ "creation": "2026-08-19 16:22:41.270469",
+ "doctype": "DocType",
+ "engine": "InnoDB",
+ "field_order": [
+  "listener_port",
+  "client_ip",
+  "received_at",
+  "instrument_name",
+  "instrument_code",
+  "sender_name",
+  "sender_version",
+  "patient_id",
+  "patient_name",
+  "sample_id",
+  "rack_no",
+  "position_no",
+  "order_datetime",
+  "raw_message",
+  "processing_status",
+  "results"
+ ],
+ "fields": [
+  {
+   "fieldname": "listener_port",
+   "fieldtype": "Data",
+   "label": "Listener Port"
+  },
+  {
+   "fieldname": "client_ip",
+   "fieldtype": "Data",
+   "label": "Client IP"
+  },
+  {
+   "fieldname": "received_at",
+   "fieldtype": "Data",
+   "label": "Received At"
+  },
+  {
+   "fieldname": "instrument_name",
+   "fieldtype": "Data",
+   "label": "Instrument Name"
+  },
+  {
+   "fieldname": "instrument_code",
+   "fieldtype": "Data",
+   "label": "Instrument Code"
+  },
+  {
+   "fieldname": "sender_name",
+   "fieldtype": "Data",
+   "label": "Sender Name"
+  },
+  {
+   "fieldname": "sender_version",
+   "fieldtype": "Data",
+   "label": "Sender Version"
+  },
+  {
+   "fieldname": "patient_id",
+   "fieldtype": "Data",
+   "label": "Patient ID"
+  },
+  {
+   "fieldname": "patient_name",
+   "fieldtype": "Data",
+   "label": "Patient Name"
+  },
+  {
+   "fieldname": "sample_id",
+   "fieldtype": "Data",
+   "label": "Sample ID"
+  },
+  {
+   "fieldname": "rack_no",
+   "fieldtype": "Data",
+   "label": "Rack No"
+  },
+  {
+   "fieldname": "position_no",
+   "fieldtype": "Data",
+   "label": "Position No"
+  },
+  {
+   "fieldname": "order_datetime",
+   "fieldtype": "Datetime",
+   "label": "Order Datetime"
+  },
+  {
+   "fieldname": "raw_message",
+   "fieldtype": "Text",
+   "label": "Raw Message"
+  },
+  {
+   "fieldname": "processing_status",
+   "fieldtype": "Data",
+   "label": "Processing Status"
+  },
+  {
+   "fieldname": "results",
+   "fieldtype": "Table",
+   "label": "Results",
+   "options": "ASTM Result Table"
+  }
+ ],
+ "grid_page_length": 50,
+ "index_web_pages_for_search": 1,
+ "links": [],
+ "modified": "2026-08-27 09:26:42.270452",
+ "modified_by": "Administrator",
+ "module": "Ybl",
+ "name": "ASTM Result",
+ "owner": "Administrator",
+ "permissions": [
+  {
+   "create": 1,
+   "delete": 1,
+   "email": 1,
+   "export": 1,
+   "print": 1,
+   "read": 1,
+   "report": 1,
+   "role": "System Manager",
+   "share": 1,
+   "write": 1
+  }
+ ],
+ "row_format": "Dynamic",
+ "rows_threshold_for_grid_search": 20,
+ "sort_field": "creation",
+ "sort_order": "DESC",
+ "states": []
+}

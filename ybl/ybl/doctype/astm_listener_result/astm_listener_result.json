@@ -1,0 +1,200 @@
+{
+ "actions": [],
+ "allow_bulk_edit": 1,
+ "allow_rename": 1,
+ "creation": "2026-08-31 12:20:14.192972",
+ "doctype": "DocType",
+ "engine": "InnoDB",
+ "field_order": [
+  "listener_port",
+  "client_ip",
+  "received_at",
+  "instrument_name",
+  "instrument_code",
+  "sender_name",
+  "sender_version",
+  "processing_status",
+  "sequence_no",
+  "test_code",
+  "test_name",
+  "reference_range",
+  "abnormal_flag",
+  "result_status",
+  "operator_name",
+  "column_break_ndqi",
+  "patient_id",
+  "patient_name",
+  "sample_id",
+  "rack_no",
+  "positionno",
+  "order_datetime",
+  "raw_message",
+  "result_value",
+  "result_unit",
+  "result_datetime",
+  "raw_result_record"
+ ],
+ "fields": [
+  {
+   "fieldname": "listener_port",
+   "fieldtype": "Data",
+   "label": "Listener Port"
+  },
+  {
+   "fieldname": "client_ip",
+   "fieldtype": "Data",
+   "label": "Client IP"
+  },
+  {
+   "fieldname": "received_at",
+   "fieldtype": "Data",
+   "label": "Received At"
+  },
+  {
+   "fieldname": "instrument_name",
+   "fieldtype": "Data",
+   "label": "Instrument Name"
+  },
+  {
+   "fieldname": "instrument_code",
+   "fieldtype": "Data",
+   "label": "Instrument Code"
+  },
+  {
+   "fieldname": "sender_name",
+   "fieldtype": "Data",
+   "label": "Sender Name"
+  },
+  {
+   "fieldname": "sender_version",
+   "fieldtype": "Data",
+   "label": "Sender Version"
+  },
+  {
+   "fieldname": "processing_status",
+   "fieldtype": "Data",
+   "label": "Processing Status"
+  },
+  {
+   "fieldname": "sequence_no",
+   "fieldtype": "Data",
+   "label": "Sequence No"
+  },
+  {
+   "fieldname": "test_code",
+   "fieldtype": "Data",
+   "label": "Test Code"
+  },
+  {
+   "fieldname": "test_name",
+   "fieldtype": "Data",
+   "label": "Test Name"
+  },
+  {
+   "fieldname": "reference_range",
+   "fieldtype": "Data",
+   "label": "Reference Range"
+  },
+  {
+   "fieldname": "abnormal_flag",
+   "fieldtype": "Data",
+   "label": "Abnormal Flag"
+  },
+  {
+   "fieldname": "result_status",
+   "fieldtype": "Data",
+   "label": "Result Status"
+  },
+  {
+   "fieldname": "operator_name",
+   "fieldtype": "Data",
+   "label": "Operator Name"
+  },
+  {
+   "fieldname": "column_break_ndqi",
+   "fieldtype": "Column Break"
+  },
+  {
+   "fieldname": "patient_id",
+   "fieldtype": "Data",
+   "label": "Patient ID"
+  },
+  {
+   "fieldname": "patient_name",
+   "fieldtype": "Data",
+   "label": "Patient Name"
+  },
+  {
+   "fieldname": "sample_id",
+   "fieldtype": "Data",
+   "label": "Sample ID"
+  },
+  {
+   "fieldname": "rack_no",
+   "fieldtype": "Data",
+   "label": "Rack No"
+  },
+  {
+   "fieldname": "positionno",
+   "fieldtype": "Data",
+   "label": "PositionNo"
+  },
+  {
+   "fieldname": "order_datetime",
+   "fieldtype": "Datetime",
+   "label": "Order Datetime"
+  },
+  {
+   "fieldname": "raw_message",
+   "fieldtype": "Text",
+   "label": "Raw Message"
+  },
+  {
+   "fieldname": "result_value",
+   "fieldtype": "Data",
+   "label": "Result Value"
+  },
+  {
+   "fieldname": "result_unit",
+   "fieldtype": "Data",
+   "label": "Result Unit"
+  },
+  {
+   "fieldname": "result_datetime",
+   "fieldtype": "Datetime",
+   "label": "Result Datetime"
+  },
+  {
+   "fieldname": "raw_result_record",
+   "fieldtype": "Text",
+   "label": "Raw Result Record"
+  }
+ ],
+ "grid_page_length": 50,
+ "index_web_pages_for_search": 1,
+ "links": [],
+ "modified": "2026-11-04 12:44:06.519386",
+ "modified_by": "Administrator",
+ "module": "Ybl",
+ "name": "ASTM Listener Result",
+ "owner": "Administrator",
+ "permissions": [
+  {
+   "create": 1,
+   "delete": 1,
+   "email": 1,
+   "export": 1,
+   "print": 1,
+   "read": 1,
+   "report": 1,
+   "role": "System Manager",
+   "share": 1,
+   "write": 1
+  }
+ ],
+ "row_format": "Dynamic",
+ "rows_threshold_for_grid_search": 20,
+ "sort_field": "creation",
+ "sort_order": "DESC",
+ "states": []
+}

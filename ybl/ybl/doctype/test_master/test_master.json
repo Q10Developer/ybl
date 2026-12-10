@@ -8,25 +8,24 @@
  "engine": "InnoDB",
  "field_order": [
   "test_name",
-  "expected_range",
   "cutoff",
-  "condition",
+  "unit",
+  "cross_contamination_condition",
   "column_break_lzjz",
-  "dilution_factor",
   "test_type",
-  "test_codes"
+  "condition",
+  "cross_contamination_cutoff",
+  "machine_mapping_section",
+  "machine_test_mapping"
  ],
  "fields": [
   {
    "fieldname": "test_name",
    "fieldtype": "Data",
+   "in_list_view": 1,
    "label": "Test Name",
+   "reqd": 1,
    "unique": 1
-  },
-  {
-   "fieldname": "expected_range",
-   "fieldtype": "Data",
-   "label": "Expected Range"
   },
   {
    "fieldname": "cutoff",
@@ -34,15 +33,15 @@
    "label": "Cutoff"
   },
   {
-   "fieldname": "condition",
-   "fieldtype": "Select",
-   "label": "Condition",
-   "options": "\n<=\n>=\n==\n>\n<"
+   "fieldname": "unit",
+   "fieldtype": "Data",
+   "label": "Unit"
   },
   {
-   "fieldname": "dilution_factor",
-   "fieldtype": "Data",
-   "label": "Dilution Factor"
+   "fieldname": "cross_contamination_condition",
+   "fieldtype": "Select",
+   "label": "Cross Contamination Condition",
+   "options": "\n<=\n>=\n==\n>\n<"
   },
   {
    "fieldname": "column_break_lzjz",
@@ -52,18 +51,36 @@
    "fieldname": "test_type",
    "fieldtype": "Select",
    "label": "Test Type",
-   "options": "\nManual\nInstrumental"
+   "options": "\nManual\nInstrumental\nOutsourced"
   },
   {
-   "fieldname": "test_codes",
-   "fieldtype": "Small Text",
-   "label": "Test Codes"
+   "fieldname": "condition",
+   "fieldtype": "Select",
+   "label": "Condition",
+   "options": "\n<=\n>=\n==\n>\n<"
+  },
+  {
+   "description": "%",
+   "fieldname": "cross_contamination_cutoff",
+   "fieldtype": "Percent",
+   "label": "Cross Contamination Cutoff"
+  },
+  {
+   "fieldname": "machine_mapping_section",
+   "fieldtype": "Section Break",
+   "label": "Machine Mapping"
+  },
+  {
+   "fieldname": "machine_test_mapping",
+   "fieldtype": "Table",
+   "label": "Machine Test Mapping",
+   "options": "Machine Test Mapping Table"
   }
  ],
  "grid_page_length": 50,
  "index_web_pages_for_search": 1,
  "links": [],
- "modified": "2026-08-27 10:01:18.920052",
+ "modified": "2026-11-26 13:12:51.110862",
  "modified_by": "Administrator",
  "module": "Ybl",
  "name": "Test Master",
@@ -85,7 +102,9 @@
  ],
  "row_format": "Dynamic",
  "rows_threshold_for_grid_search": 20,
+ "show_title_field_in_link": 1,
  "sort_field": "creation",
  "sort_order": "DESC",
- "states": []
+ "states": [],
+ "title_field": "test_name"
 }

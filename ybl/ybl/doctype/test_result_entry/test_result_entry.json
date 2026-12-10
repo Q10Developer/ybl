@@ -8,6 +8,7 @@
  "field_order": [
   "indivisual_test_result_section",
   "sample_registartion",
+  "department_name",
   "sample_id",
   "pool_no",
   "dilution",
@@ -15,6 +16,7 @@
   "cross_percent",
   "column_break_tzkc",
   "test_name",
+  "sample_type",
   "value",
   "actual_value",
   "calculate_content",
@@ -42,7 +44,7 @@
   {
    "fieldname": "indivisual_test_result_section",
    "fieldtype": "Section Break",
-   "label": "Indivisual Test Result"
+   "label": "Individual Test Result"
   },
   {
    "fieldname": "value",
@@ -83,23 +85,27 @@
    "options": "Test Master"
   },
   {
+   "fetch_from": "sample_registartion.done_by_department",
+   "fieldname": "department_name",
+   "fieldtype": "Data",
+   "label": "Department Name"
+  },
+  {
    "fieldname": "sample_id",
    "fieldtype": "Data",
-   "label": "Sample ID"
+   "label": "Sample ID",
+   "read_only": 1
   },
   {
    "fieldname": "pool_no",
    "fieldtype": "Data",
-   "label": "Pool No."
+   "label": "Pool No.",
+   "read_only": 1
   },
   {
    "fieldname": "dilution",
    "fieldtype": "Data",
    "label": "Dilution"
-  },
-  {
-   "fieldname": "column_break_tzkc",
-   "fieldtype": "Column Break"
   },
   {
    "fetch_from": "sample_registartion.volume_after_qc",
@@ -108,21 +114,31 @@
    "label": "Volume After QC"
   },
   {
-   "fieldname": "actual_value",
-   "fieldtype": "Data",
-   "label": "Actual Value"
-  },
-  {
    "fieldname": "cross_percent",
    "fieldtype": "Percent",
    "label": "% Contamination"
+  },
+  {
+   "fieldname": "column_break_tzkc",
+   "fieldtype": "Column Break"
+  },
+  {
+   "fetch_from": "sample_registartion.sample_type",
+   "fieldname": "sample_type",
+   "fieldtype": "Data",
+   "label": "Sample Type"
+  },
+  {
+   "fieldname": "actual_value",
+   "fieldtype": "Data",
+   "label": "Actual Value"
   }
  ],
  "grid_page_length": 50,
  "index_web_pages_for_search": 1,
  "is_submittable": 1,
  "links": [],
- "modified": "2026-08-04 19:10:40.945256",
+ "modified": "2026-11-20 13:33:43.781817",
  "modified_by": "Administrator",
  "module": "Ybl",
  "name": "Test Result Entry",
@@ -146,5 +162,6 @@
  "rows_threshold_for_grid_search": 20,
  "sort_field": "creation",
  "sort_order": "DESC",
- "states": []
+ "states": [],
+ "track_changes": 1
 }

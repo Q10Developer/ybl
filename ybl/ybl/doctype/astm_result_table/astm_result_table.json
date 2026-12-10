@@ -1,0 +1,119 @@
+{
+ "actions": [],
+ "allow_bulk_edit": 1,
+ "allow_rename": 1,
+ "creation": "2026-08-19 16:42:31.133091",
+ "doctype": "DocType",
+ "editable_grid": 1,
+ "engine": "InnoDB",
+ "field_order": [
+  "sequence_no",
+  "sample_id",
+  "test_code",
+  "test_name",
+  "result_value",
+  "result_unit",
+  "reference_range",
+  "abnormal_flag",
+  "result_status",
+  "operator_name",
+  "result_datetime",
+  "instrument_name",
+  "raw_result_record"
+ ],
+ "fields": [
+  {
+   "fieldname": "sequence_no",
+   "fieldtype": "Data",
+   "in_list_view": 1,
+   "label": "Sequence No"
+  },
+  {
+   "fieldname": "sample_id",
+   "fieldtype": "Data",
+   "in_list_view": 1,
+   "label": "Sample ID"
+  },
+  {
+   "fieldname": "test_code",
+   "fieldtype": "Data",
+   "in_list_view": 1,
+   "label": "Test Code"
+  },
+  {
+   "fieldname": "test_name",
+   "fieldtype": "Data",
+   "in_list_view": 1,
+   "label": "Test Name"
+  },
+  {
+   "fieldname": "result_value",
+   "fieldtype": "Data",
+   "in_list_view": 1,
+   "label": "Result Value"
+  },
+  {
+   "fieldname": "result_unit",
+   "fieldtype": "Data",
+   "in_list_view": 1,
+   "label": "Result Unit"
+  },
+  {
+   "fieldname": "reference_range",
+   "fieldtype": "Data",
+   "in_list_view": 1,
+   "label": "Reference Range"
+  },
+  {
+   "fieldname": "abnormal_flag",
+   "fieldtype": "Data",
+   "in_list_view": 1,
+   "label": "Abnormal Flag"
+  },
+  {
+   "fieldname": "result_status",
+   "fieldtype": "Data",
+   "in_list_view": 1,
+   "label": "Result Status"
+  },
+  {
+   "fieldname": "operator_name",
+   "fieldtype": "Data",
+   "in_list_view": 1,
+   "label": "Operator Name"
+  },
+  {
+   "fieldname": "result_datetime",
+   "fieldtype": "Datetime",
+   "in_list_view": 1,
+   "label": "Result Datetime"
+  },
+  {
+   "fieldname": "instrument_name",
+   "fieldtype": "Data",
+   "in_list_view": 1,
+   "label": "Instrument Name"
+  },
+  {
+   "fieldname": "raw_result_record",
+   "fieldtype": "Text",
+   "in_list_view": 1,
+   "label": "Raw Result Record"
+  }
+ ],
+ "grid_page_length": 50,
+ "index_web_pages_for_search": 1,
+ "istable": 1,
+ "links": [],
+ "modified": "2026-08-27 09:26:42.322507",
+ "modified_by": "Administrator",
+ "module": "Ybl",
+ "name": "ASTM Result Table",
+ "owner": "Administrator",
+ "permissions": [],
+ "row_format": "Dynamic",
+ "rows_threshold_for_grid_search": 20,
+ "sort_field": "creation",
+ "sort_order": "DESC",
+ "states": []
+}

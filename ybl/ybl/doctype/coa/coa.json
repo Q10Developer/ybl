@@ -1,0 +1,134 @@
+{
+ "actions": [],
+ "allow_bulk_edit": 1,
+ "allow_rename": 1,
+ "creation": "2026-12-09 14:45:09.207510",
+ "doctype": "DocType",
+ "engine": "InnoDB",
+ "field_order": [
+  "file",
+  "section_break_tiwq",
+  "date_of_certificate",
+  "description_of_product",
+  "batch_no",
+  "origin",
+  "client_name",
+  "column_break_fyrs",
+  "certificate_no",
+  "cat_no",
+  "grade",
+  "manufacturing",
+  "expiry",
+  "type",
+  "section_break_hxvn",
+  "test"
+ ],
+ "fields": [
+  {
+   "fieldname": "file",
+   "fieldtype": "Attach",
+   "label": "File"
+  },
+  {
+   "fieldname": "section_break_tiwq",
+   "fieldtype": "Section Break"
+  },
+  {
+   "fieldname": "date_of_certificate",
+   "fieldtype": "Date",
+   "label": "Date of Certificate"
+  },
+  {
+   "fieldname": "description_of_product",
+   "fieldtype": "Small Text",
+   "label": "Description of Product"
+  },
+  {
+   "fieldname": "batch_no",
+   "fieldtype": "Data",
+   "label": "Batch No."
+  },
+  {
+   "fieldname": "origin",
+   "fieldtype": "Data",
+   "label": "Origin"
+  },
+  {
+   "fieldname": "client_name",
+   "fieldtype": "Small Text",
+   "label": "Client Name"
+  },
+  {
+   "fieldname": "column_break_fyrs",
+   "fieldtype": "Column Break"
+  },
+  {
+   "fieldname": "certificate_no",
+   "fieldtype": "Data",
+   "label": "Certificate No."
+  },
+  {
+   "fieldname": "cat_no",
+   "fieldtype": "Data",
+   "label": "Cat No."
+  },
+  {
+   "fieldname": "grade",
+   "fieldtype": "Data",
+   "label": "Grade"
+  },
+  {
+   "fieldname": "manufacturing",
+   "fieldtype": "Data",
+   "label": "Manufacturing"
+  },
+  {
+   "fieldname": "expiry",
+   "fieldtype": "Data",
+   "label": "Expiry"
+  },
+  {
+   "fieldname": "type",
+   "fieldtype": "Select",
+   "label": "Type",
+   "options": "\nStandard\nCustomised"
+  },
+  {
+   "fieldname": "section_break_hxvn",
+   "fieldtype": "Section Break"
+  },
+  {
+   "fieldname": "test",
+   "fieldtype": "Table",
+   "label": "Test",
+   "options": "COA child table"
+  }
+ ],
+ "grid_page_length": 50,
+ "index_web_pages_for_search": 1,
+ "links": [],
+ "modified": "2026-12-10 15:30:35.359294",
+ "modified_by": "Administrator",
+ "module": "Ybl",
+ "name": "COA",
+ "owner": "Administrator",
+ "permissions": [
+  {
+   "create": 1,
+   "delete": 1,
+   "email": 1,
+   "export": 1,
+   "print": 1,
+   "read": 1,
+   "report": 1,
+   "role": "System Manager",
+   "share": 1,
+   "write": 1
+  }
+ ],
+ "row_format": "Dynamic",
+ "rows_threshold_for_grid_search": 20,
+ "sort_field": "creation",
+ "sort_order": "DESC",
+ "states": []
+}
