@@ -1292,7 +1292,215 @@ def get_unique_entries(doc):
 #         return "Positive"
 #     return "Negative"
 
-def get_actual_value(doc, test_name, sample_id=None, pool_no=None, dilution_present=None):
+
+class _SummaryResultCache:
+
+    def __init__(self, doc):
+
+        self.registration = doc.name
+        self.entries = {}
+        self.ambiguous = set()
+        self.fallback = False
+
+        base = {
+            "sample_registartion": doc.name,
+            "docstatus": 1
+        }
+
+        fields = [
+            "sample_id", "pool_no", "test_name",
+            "actual_value", "cross_percent",
+            "docstatus", "modified"
+        ]
+
+        for mode in (None, True, False):
+
+            filters = dict(base)
+
+            if mode is True:
+                filters["dilution"] = ["!=", ""]
+
+            elif mode is False:
+                filters["dilution"] = ["in", ["", None]]
+
+            rows = frappe.get_all(
+                "Test Result Entry",
+                filters=filters,
+                fields=fields,
+                order_by="docstatus desc, modified desc",
+                limit_page_length=0
+            )
+
+            for row in rows:
+
+                for field in ("sample_id", "pool_no"):
+
+                    identifier = row.get(field)
+
+                    if identifier is None:
+                        continue
+
+                    key = (
+                        field,
+                        identifier,
+                        row.test_name,
+                        mode
+                    )
+
+                    existing = self.entries.get(key)
+
+                    if existing is None:
+                        self.entries[key] = row
+
+                    elif existing.modified == row.modified:
+                        self.ambiguous.add(key)
+
+        masters = frappe.get_all(
+            "Test Master",
+            fields=["name", "cutoff", "condition"],
+            limit_page_length=0
+        )
+
+        self.cutoffs = {
+            row.name: (row.cutoff, row.condition)
+            for row in masters
+        }
+
+        self.aliases = {}
+
+        for key in self.entries:
+
+            field, identifier, test_name, mode = key
+
+            normalized = (
+                field,
+                str(identifier).rstrip().casefold(),
+                str(test_name).rstrip().casefold(),
+                mode
+            )
+
+            self.aliases.setdefault(
+                normalized, set()
+            ).add(key)
+
+        # Conservative fallback for identifiers outside
+        # the simple ASCII matching domain.
+
+        self.fallback = any(
+            not str(key[1]).isascii()
+            or not str(key[2]).isascii()
+            for key in self.entries
+        )
+
+    def get_entry(
+        self,
+        filters,
+        fieldname="actual_value",
+        as_dict=False
+    ):
+
+        def original():
+            return _get_active_test_entry(
+                filters,
+                fieldname=fieldname,
+                as_dict=as_dict
+            )
+
+        if filters.get("sample_registartion") != self.registration:
+            return original()
+
+        if self.fallback:
+            return original()
+
+        mode = None
+
+        if filters.get("dilution") == ["!=", ""]:
+            mode = True
+
+        elif filters.get("dilution") == ["in", ["", None]]:
+            mode = False
+
+        elif "dilution" in filters:
+            return original()
+
+        field = (
+            "sample_id" if "sample_id" in filters
+            else "pool_no"
+        )
+
+        expected = {
+            "sample_registartion",
+            field,
+            "test_name"
+        }
+
+        if "dilution" in filters:
+            expected.add("dilution")
+
+        if set(filters) != expected:
+            return original()
+
+        identifier = filters[field]
+        test_name = filters["test_name"]
+
+        if (
+            not str(identifier).isascii()
+            or not str(test_name).isascii()
+        ):
+            return original()
+
+        key = (
+            field,
+            identifier,
+            test_name,
+            mode
+        )
+
+        normalized = (
+            field,
+            str(identifier).rstrip().casefold(),
+            str(test_name).rstrip().casefold(),
+            mode
+        )
+
+        aliases = self.aliases.get(normalized, set())
+
+        if aliases and aliases != {key}:
+            return original()
+
+        if key in self.ambiguous:
+            return original()
+
+        row = self.entries.get(key)
+
+        if row is None:
+            return None
+
+        if as_dict:
+            return frappe._dict({
+                "actual_value": row.actual_value,
+                "cross_percent": row.cross_percent,
+                "docstatus": row.docstatus
+            })
+
+        if fieldname not in row:
+            return original()
+
+        return row.get(fieldname)
+
+    def get_cutoff(self, test_name):
+
+        if test_name in self.cutoffs:
+            return self.cutoffs[test_name]
+
+        return frappe.db.get_value(
+            "Test Master",
+            {"name": test_name},
+            ["cutoff", "condition"]
+        )
+
+
+def get_actual_value(doc, test_name, sample_id=None, pool_no=None, dilution_present=None, cache=None):
     filters = {"sample_registartion": doc.name, "test_name": test_name}
     if sample_id is not None:
         filters["sample_id"] = sample_id
@@ -1302,18 +1510,23 @@ def get_actual_value(doc, test_name, sample_id=None, pool_no=None, dilution_pres
         filters["dilution"] = ["!=", ""]
     elif dilution_present is False:
         filters["dilution"] = ["in", ["", None]]
-    return _get_active_test_entry(filters, fieldname="actual_value")
+    lookup = cache.get_entry if cache else _get_active_test_entry
+    return lookup(filters, fieldname="actual_value")
 
 
-def get_individual_test_result(doc, sample_id, test_name):
-    entry = _get_active_test_entry(
+def get_individual_test_result(doc, sample_id, test_name, cache=None):
+    lookup = cache.get_entry if cache else _get_active_test_entry
+    entry = lookup(
         {"sample_registartion": doc.name, "sample_id": sample_id, "test_name": test_name},
         fieldname="actual_value",
     )
     if entry in (None, ""):
         return "NA"
 
-    cutoff_value, condition = frappe.db.get_value("Test Master", {"name": test_name}, ["cutoff", "condition"])
+    cutoff_value, condition = (
+        cache.get_cutoff(test_name) if cache else
+        frappe.db.get_value("Test Master", {"name": test_name}, ["cutoff", "condition"])
+    )
     if not cutoff_value or not condition:
         return "NA"
 
@@ -1322,15 +1535,19 @@ def get_individual_test_result(doc, sample_id, test_name):
     return "Negative"
 
 
-def get_pool_test_result(doc, pool_no, test_name):
-    entry = _get_active_test_entry(
+def get_pool_test_result(doc, pool_no, test_name, cache=None):
+    lookup = cache.get_entry if cache else _get_active_test_entry
+    entry = lookup(
         {"sample_registartion": doc.name, "pool_no": pool_no, "test_name": test_name},
         fieldname="actual_value",
     )
     if entry in (None, ""):
         return "NA"
 
-    cutoff_value, condition = frappe.db.get_value("Test Master", {"name": test_name}, ["cutoff", "condition"])
+    cutoff_value, condition = (
+        cache.get_cutoff(test_name) if cache else
+        frappe.db.get_value("Test Master", {"name": test_name}, ["cutoff", "condition"])
+    )
     if not cutoff_value or not condition:
         return "NA"
 
@@ -1393,7 +1610,9 @@ def _get_active_test_entry(filters, fieldname="actual_value", as_dict=False):
     return rows[0] if as_dict else rows[0].get(fieldname)
 
 #BUILD INDIVIDUAL SAMPLE RESULT TABLE — cancer_fluid_result
-def build_cancer_fluid_result(doc):
+def build_cancer_fluid_result(doc, cache=None):
+    if cache is None:
+        cache = _SummaryResultCache(doc)
     doc.cancer_fluid_result = []
 
     sample_ids = frappe.get_all(
@@ -1421,11 +1640,11 @@ def build_cancer_fluid_result(doc):
 
         # row.id_testing = get_individual_id_testing(doc, sample_id)
 
-        row.hbsag = get_individual_test_result(doc, sample_id, "HBSAGII")
-        row.hiv = get_individual_test_result(doc, sample_id, "AHIV")
-        row.hcv = get_individual_test_result(doc, sample_id, "A HCV2")
+        row.hbsag = get_individual_test_result(doc, sample_id, "HBSAGII", cache=cache)
+        row.hiv = get_individual_test_result(doc, sample_id, "AHIV", cache=cache)
+        row.hcv = get_individual_test_result(doc, sample_id, "A HCV2", cache=cache)
 
-        ca_15_3_value = get_actual_value(doc, "CA15-3 2", sample_id=sample_id)
+        ca_15_3_value = get_actual_value(doc, "CA15-3 2", sample_id=sample_id, cache=cache)
         row.ca_15_3_uml = ca_15_3_value if ca_15_3_value else "NA"
 
         # ca_19_9_entry = frappe.db.get_value(
@@ -1433,7 +1652,7 @@ def build_cancer_fluid_result(doc):
         #     {"sample_registartion": doc.name, "sample_id": sample_id, "test_name": "CA19-9"},
         #     ["actual_value", "cross_percent"], as_dict=True
         # )
-        ca_19_9_entry = _get_active_test_entry(
+        ca_19_9_entry = cache.get_entry(
             {"sample_registartion": doc.name, "sample_id": sample_id, "test_name": "CA19-9"},
             as_dict=True,
         )
@@ -1441,13 +1660,13 @@ def build_cancer_fluid_result(doc):
         row.ca_19_9_uml = ca_19_9_entry.actual_value if ca_19_9_entry and ca_19_9_entry.actual_value else "NA"
         row._contamination_wrt_ca_15_3 = ca_19_9_entry.cross_percent if ca_19_9_entry and ca_19_9_entry.cross_percent else "NA"
 
-        ca_125_value = get_actual_value(doc, "CA125", sample_id=sample_id, dilution_present=True)
+        ca_125_value = get_actual_value(doc, "CA125", sample_id=sample_id, dilution_present=True, cache=cache)
         row.ca_125_kuml = ca_125_value if ca_125_value else "NA"
 
-        cea_value = get_actual_value(doc, "CEA", sample_id=sample_id, dilution_present=True)
+        cea_value = get_actual_value(doc, "CEA", sample_id=sample_id, dilution_present=True, cache=cache)
         row.cea_mgl = cea_value if cea_value else "NA"
 
-        ca_72_4_pool_stage = get_actual_value(doc, "CA72-4", sample_id=sample_id, dilution_present=True)
+        ca_72_4_pool_stage = get_actual_value(doc, "CA72-4", sample_id=sample_id, dilution_present=True, cache=cache)
         row.ca_72_4_uml = ca_72_4_pool_stage if ca_72_4_pool_stage else "NA"
 
         row.ca_125_kuml_eliza = ""
@@ -1455,14 +1674,16 @@ def build_cancer_fluid_result(doc):
         row.date_of_result_release_for_ca_125 = ""
         row.time_of_result_release_for_ca_125 = ""
 
-        ca_72_4_next_stage = get_actual_value(doc, "CA72-4", sample_id=sample_id, dilution_present=False)
+        ca_72_4_next_stage = get_actual_value(doc, "CA72-4", sample_id=sample_id, dilution_present=False, cache=cache)
         row.ca_72_4_uml_i = ca_72_4_next_stage if ca_72_4_next_stage else "NA"
 
     return doc
 
 
 #BUILD POOL RESULT TABLE — cf_pool_result
-def build_cf_pool_result(doc):
+def build_cf_pool_result(doc, cache=None):
+    if cache is None:
+        cache = _SummaryResultCache(doc)
     doc.cf_pool_result = []
 
     pool_nos = frappe.get_all(
@@ -1498,17 +1719,17 @@ def build_cf_pool_result(doc):
         row.marker = ""
 
         # row.id_testing = get_pool_id_testing(doc, pool_no)
-        row.hbsag = get_pool_test_result(doc, pool_no, "HBSAGII Pool")
-        row.hiv = get_pool_test_result(doc, pool_no, "AHIV Pool")
-        row.hcv = get_pool_test_result(doc, pool_no, "A HCV2 Pool")
+        row.hbsag = get_pool_test_result(doc, pool_no, "HBSAGII Pool", cache=cache)
+        row.hiv = get_pool_test_result(doc, pool_no, "AHIV Pool", cache=cache)
+        row.hcv = get_pool_test_result(doc, pool_no, "A HCV2 Pool", cache=cache)
 
-        ca_125_value = get_actual_value(doc, "CA125 Pool", pool_no=pool_no, dilution_present=True)
+        ca_125_value = get_actual_value(doc, "CA125 Pool", pool_no=pool_no, dilution_present=True, cache=cache)
         row.ca_125 = ca_125_value if ca_125_value else "NA"
 
-        cea_value = get_actual_value(doc, "CEA Pool", pool_no=pool_no, dilution_present=True)
+        cea_value = get_actual_value(doc, "CEA Pool", pool_no=pool_no, dilution_present=True, cache=cache)
         row.cea = cea_value if cea_value else "NA"
 
-        ca_72_4_value = get_actual_value(doc, "CA72-4 Pool", pool_no=pool_no, dilution_present=True)
+        ca_72_4_value = get_actual_value(doc, "CA72-4 Pool", pool_no=pool_no, dilution_present=True, cache=cache)
         row.ca_72_4 = ca_72_4_value if ca_72_4_value else "NA"
 
     return doc
@@ -1542,8 +1763,9 @@ def build_final_summary_tables(name):
     if doc.waiting_status != "Completed":
         return [False, "Results are not yet complete. Summary tables can only be generated once waiting status is 'Completed'."]
 
-    build_cancer_fluid_result(doc)
-    build_cf_pool_result(doc)
+    cache = _SummaryResultCache(doc)
+    build_cancer_fluid_result(doc, cache=cache)
+    build_cf_pool_result(doc, cache=cache)
 
     safe_save(doc, ignore_permissions=True)
 
@@ -1572,9 +1794,9 @@ def export_final_result_excel(name):
 
     excel_factors = {
         "cea_mgl": 0.001,       # ng/mL -> mg/L
-        "cea": 0.001,           # Pool ng/mL -> mg/L
+        "cea": 1.0,           # Pool ng/mL -> mg/L
         "ca_125_kuml": 0.001,   # U/mL -> KU/mL
-        "ca_125": 0.001,        # Pool U/mL -> KU/mL
+        "ca_125": 1.0,        # Pool U/mL -> KU/mL
     }
 
     wb = openpyxl.Workbook()
